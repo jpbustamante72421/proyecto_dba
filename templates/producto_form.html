@@ -6,7 +6,11 @@
 <header class="empresa-page-header">
     <h1 class="empresa-page-title">{{ titulo|default("Nuevo producto") }}</h1>
     <p class="empresa-page-subtitle">
-        Completa los datos para registrar un producto en el inventario.
+        {% if modo_edicion|default(false) %}
+            Actualiza los datos del producto en el inventario.
+        {% else %}
+            Completa los datos para registrar un producto en el inventario.
+        {% endif %}
     </p>
 </header>
 
@@ -19,7 +23,7 @@
 
     <form
         method="post"
-        action="{{ url_for(endpoint_formulario|default('nuevo_producto')) }}"
+        action="{{ url_for('editar_producto', clave=producto.get('clave')) if modo_edicion|default(false) else url_for('nuevo_producto') }}"
     >
         <div class="row g-3">
             <div class="col-12 col-md-6">
@@ -32,8 +36,14 @@
                     maxlength="6"
                     value="{{ producto.get('clave', '') }}"
                     required
+                    {% if modo_edicion|default(false) %}readonly aria-readonly="true" aria-describedby="ayuda-clave"{% endif %}
                     {% if errores.get('clave') %}aria-invalid="true" aria-describedby="error-clave"{% endif %}
                 >
+                {% if modo_edicion|default(false) %}
+                    <div class="form-text" id="ayuda-clave">
+                        La clave identifica este producto y no se puede modificar.
+                    </div>
+                {% endif %}
                 {% if errores.get('clave') %}
                     <div class="invalid-feedback" id="error-clave">{{ errores.get('clave') }}</div>
                 {% endif %}

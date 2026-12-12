@@ -89,6 +89,13 @@ def validar_producto(formulario):
     return producto, errores
 
 
+def validar_clave_producto(clave):
+    clave_normalizada = clave.strip() if isinstance(clave, str) else ""
+    if not clave_normalizada or len(clave_normalizada) > 6:
+        return None
+    return clave_normalizada
+
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
@@ -246,6 +253,145 @@ def nuevo_producto():
         )
 
     flash(mensaje, "success")
+    return redirect(url_for("productos"))
+
+
+@app.route("/productos/editar/<clave>", methods=["GET", "POST"])
+@login_required
+def editar_producto(clave):
+    clave_identificador = validar_clave_producto(clave)
+    if clave_identificador is None:
+        flash("La clave del producto no es válida.", "danger")
+        return redirect(url_for("productos"))
+
+    producto_dao = ProductoDAO()
+    try:
+        producto_existente = producto_dao.buscar(clave_identificador)
+    except (psycopg.Error, RuntimeError, ValueError) as exc:
+        app.logger.error(
+            "Product lookup for editing failed (type %s).",
+            type(exc).__name__,
+        )
+        return render_template("errorbd.html"), 503
+
+    if producto_existente is None:
+        flash("No se encontró el producto solicitado.", "danger")
+        return redirect(url_for("productos"))
+
+    if request.method == "GET":
+        return render_template(
+            "producto_form.html",
+            producto=producto_existente,
+            errores={},
+            error_general=None,
+            titulo="Editar producto",
+            modo_edicion=True,
+        )
+
+    valores_formulario = {
+        campo: request.form.get(campo, "")
+        for campo in ("descripcion", "unidad", "precio", "existencia")
+    }
+    valores_formulario["clave"] = clave_identificador
+    producto, errores = validar_producto(valores_formulario)
+    if errores:
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores=errores,
+                error_general="Revisa los campos indicados.",
+                titulo="Editar producto",
+                modo_edicion=True,
+            ),
+            400,
+        )
+
+    try:
+        mensaje = producto_dao.modificar(
+            clave_identificador,
+            producto["descripcion"],
+            producto["unidad"],
+            producto["precio"],
+            producto["existencia"],
+        )
+    except OperacionRechazada as exc:
+        mensaje = str(exc) or "El procedimiento rechazó la modificación."
+        flash(mensaje, "danger")
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores={},
+                error_general=None,
+                titulo="Editar producto",
+                modo_edicion=True,
+            ),
+            409,
+        )
+    except UniqueViolation:
+        flash(
+            "La modificación entra en conflicto con un registro existente.",
+            "danger",
+        )
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores={},
+                error_general=None,
+                titulo="Editar producto",
+                modo_edicion=True,
+            ),
+            409,
+        )
+    except (psycopg.Error, RuntimeError, ValueError) as exc:
+        app.logger.error(
+            "Product update failed (type %s).",
+            type(exc).__name__,
+        )
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores={},
+                error_general="No se pudo modificar el producto en este momento.",
+                titulo="Editar producto",
+                modo_edicion=True,
+            ),
+            503,
+        )
+
+    flash(mensaje, "success")
+    return redirect(url_for("productos"))
+
+
+@app.post("/productos/eliminar/<clave>")
+@login_required
+def eliminar_producto(clave):
+    clave_identificador = validar_clave_producto(clave)
+    if clave_identificador is None:
+        flash("La clave del producto no es válida.", "danger")
+        return redirect(url_for("productos"))
+
+    producto_dao = ProductoDAO()
+    try:
+        producto_existente = producto_dao.buscar(clave_identificador)
+        if producto_existente is None:
+            flash("No se encontró el producto solicitado.", "danger")
+            return redirect(url_for("productos"))
+        mensaje = producto_dao.eliminar(clave_identificador)
+    except OperacionRechazada as exc:
+        mensaje = str(exc) or "El procedimiento rechazó la eliminación."
+        flash(mensaje, "danger")
+    except (psycopg.Error, RuntimeError, ValueError) as exc:
+        app.logger.error(
+            "Product deletion failed (type %s).",
+            type(exc).__name__,
+        )
+        flash("No se pudo eliminar el producto en este momento.", "danger")
+    else:
+        flash(mensaje, "success")
     return redirect(url_for("productos"))
 
 

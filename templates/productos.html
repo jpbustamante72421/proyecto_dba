@@ -107,23 +107,22 @@
                                 </td>
                                 <td>
                                     <div class="empresa-actions">
-                                        <button
+                                        <a
                                             class="btn btn-outline-primary btn-sm"
-                                            type="button"
-                                            disabled
-                                            aria-disabled="true"
+                                            href="{{ url_for('editar_producto', clave=producto.clave|trim) }}"
                                             aria-label="Editar producto {{ producto.clave|trim }}"
-                                            title="Disponible en una fase posterior"
                                         >
                                             Editar
-                                        </button>
+                                        </a>
                                         <button
                                             class="btn btn-outline-danger btn-sm"
                                             type="button"
-                                            disabled
-                                            aria-disabled="true"
                                             aria-label="Eliminar producto {{ producto.clave|trim }}"
-                                            title="Disponible en una fase posterior"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modal-eliminar-producto"
+                                            data-producto-clave="{{ producto.clave|trim }}"
+                                            data-producto-descripcion="{{ producto.descripcion if producto.descripcion is not none else '—' }}"
+                                            data-action="{{ url_for('eliminar_producto', clave=producto.clave|trim) }}"
                                         >
                                             Eliminar
                                         </button>
@@ -133,6 +132,60 @@
                         {% endfor %}
                     </tbody>
                 </table>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if productos and not error_clave %}
+        <div
+            class="modal fade"
+            id="modal-eliminar-producto"
+            tabindex="-1"
+            aria-labelledby="modal-eliminar-titulo"
+            aria-describedby="modal-eliminar-aviso"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="modal-eliminar-titulo">
+                            Confirmar eliminación
+                        </h2>
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Cancelar y cerrar"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            ¿Eliminar el producto
+                            <strong id="descripcion-producto-a-eliminar"></strong>?
+                        </p>
+                        <p class="mb-2">
+                            Clave:
+                            <code id="clave-producto-a-eliminar"></code>
+                        </p>
+                        <p class="mb-0 text-danger" id="modal-eliminar-aviso">
+                            La eliminación no se puede deshacer.
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Cancelar
+                        </button>
+                        <form id="form-eliminar-producto" method="post" action="">
+                            <button class="btn btn-danger" type="submit">
+                                Eliminar
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     {% endif %}
