@@ -6,20 +6,141 @@
 <header class="empresa-page-header">
     <h1 class="empresa-page-title">Productos</h1>
     <p class="empresa-page-subtitle">
-        Vista provisional para la futura administración del inventario.
+        Consulta el inventario y busca productos por su clave.
     </p>
 </header>
 
-<section class="empresa-section" aria-labelledby="titulo-estado">
-    <div class="empresa-empty-state">
-        <h2 id="titulo-estado" class="h3">Módulo en preparación</h2>
-        <p>
-            La integración con la base de datos se realizará en una fase posterior.
-            Mientras tanto, no se muestran registros ni operaciones de inventario.
-        </p>
-        <div class="empresa-actions justify-content-center">
-            <a class="btn btn-outline-primary" href="{{ url_for('index') }}">Regresar a Inicio</a>
-        </div>
+<section class="empresa-section" aria-label="Acciones de productos">
+    <div class="empresa-actions">
+        <button
+            class="btn btn-primary"
+            type="button"
+            disabled
+            aria-disabled="true"
+            title="Disponible en una fase posterior"
+        >
+            Nuevo producto
+        </button>
     </div>
+</section>
+
+<section class="empresa-section empresa-card" aria-labelledby="titulo-busqueda">
+    <h2 id="titulo-busqueda" class="h4">Buscar producto</h2>
+    <form class="row g-3 align-items-end" method="get" action="{{ url_for('productos') }}">
+        <div class="col-12 col-md-6 col-lg-4">
+            <label class="form-label" for="clave">Clave del producto</label>
+            <input
+                class="form-control"
+                id="clave"
+                name="clave"
+                type="search"
+                maxlength="6"
+                value="{{ clave }}"
+                aria-describedby="ayuda-clave"
+            >
+            <div class="form-text" id="ayuda-clave">Máximo 6 caracteres.</div>
+        </div>
+        <div class="col-12 col-md-auto">
+            <div class="empresa-actions">
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('productos') }}">
+                    Limpiar búsqueda
+                </a>
+            </div>
+        </div>
+    </form>
+</section>
+
+<section class="empresa-section" aria-labelledby="titulo-resultados">
+    <div class="empresa-page-header">
+        <h2 id="titulo-resultados" class="h3">Listado de productos</h2>
+        <p class="mb-0" role="status" aria-live="polite">
+            Resultados: {{ productos|length }}
+        </p>
+    </div>
+
+    {% if error_clave %}
+        <div class="alert alert-danger" role="alert">
+            La clave de búsqueda no puede exceder seis caracteres.
+        </div>
+    {% elif sin_coincidencias %}
+        <div class="alert alert-info" role="status">
+            No se encontraron productos con la clave
+            <strong>{{ clave }}</strong>.
+        </div>
+    {% elif not productos %}
+        <div class="alert alert-info" role="status">
+            No hay productos registrados para mostrar.
+        </div>
+    {% else %}
+        <div class="empresa-table-wrapper">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <caption class="visually-hidden">Productos del inventario</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Clave</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Unidad</th>
+                            <th scope="col" class="text-end">Precio</th>
+                            <th scope="col" class="text-end">Existencia</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for producto in productos %}
+                            <tr>
+                                <th scope="row">{{ producto.clave|trim }}</th>
+                                <td>
+                                    {{ producto.descripcion if producto.descripcion is not none else "—" }}
+                                </td>
+                                <td>
+                                    {{ producto.unidad|trim if producto.unidad is not none else "—" }}
+                                </td>
+                                <td class="empresa-number">
+                                    {% if producto.precio is not none %}
+                                        ${{ "{:.2f}".format(producto.precio) }}
+                                    {% else %}
+                                        <span aria-label="Precio no disponible">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="empresa-number">
+                                    {% if producto.existencia is not none %}
+                                        {{ producto.existencia }}
+                                    {% else %}
+                                        <span aria-label="Existencia no disponible">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="empresa-actions">
+                                        <button
+                                            class="btn btn-outline-primary btn-sm"
+                                            type="button"
+                                            disabled
+                                            aria-disabled="true"
+                                            aria-label="Editar producto {{ producto.clave|trim }}"
+                                            title="Disponible en una fase posterior"
+                                        >
+                                            Editar
+                                        </button>
+                                        <button
+                                            class="btn btn-outline-danger btn-sm"
+                                            type="button"
+                                            disabled
+                                            aria-disabled="true"
+                                            aria-label="Eliminar producto {{ producto.clave|trim }}"
+                                            title="Disponible en una fase posterior"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
 </section>
 {% endblock %}

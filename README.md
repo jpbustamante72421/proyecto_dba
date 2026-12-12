@@ -31,13 +31,16 @@ y redirigió a Productos. No se compartieron credenciales en esta conversación.
   ofrece autenticación; `/productos` requiere sesión.
 - Hay seis plantillas hijas: inicio, servicios, contacto, productos, error de
   base de datos e inicio de sesión.
-- La página de productos es provisional y no consulta ni muestra datos.
+- La página de productos lista datos reales y permite buscar por clave.
+- Los botones Nuevo producto, Editar y Eliminar permanecen deshabilitados; el
+  CRUD todavía no está integrado con la interfaz.
 - `ConexionBD` centraliza conexiones psycopg, transacciones y avisos NOTICE.
 - `ProductoDAO` consulta, busca, inserta, modifica y elimina productos mediante
   las funciones y procedimientos almacenados existentes.
 - Las pruebas de integración confirmaron las operaciones contra PostgreSQL,
   rollback, persistencia entre conexiones independientes y cierre de conexiones.
-- La capa de productos todavía no está integrada con rutas o formularios Flask.
+- `ProductoDAO.consultar()` y `ProductoDAO.buscar()` están conectados a la ruta
+  protegida `/productos`.
 - `UsuarioDAO` y las rutas de login/logout validan credenciales mediante
   `mantenimiento.fn_validar_usuario`.
 - No se ha implementado la interfaz CRUD de productos.
@@ -232,7 +235,7 @@ al importar `server.py`.
 | GET | `/` | `index` | Página institucional |
 | GET | `/servicios` | `servicios` | Información de módulos previstos |
 | GET | `/contacto` | `contactos` | Información de contacto pendiente |
-| GET | `/productos` | `productos` | Vista provisional; requiere sesión autenticada |
+| GET | `/productos` | `productos` | Listado y búsqueda por clave; requiere sesión |
 | GET, POST | `/login` | `login` | Formulario y validación de credenciales |
 | GET | `/logout` | `logout` | Cierre de sesión |
 
@@ -281,6 +284,12 @@ cuenta. Después, el usuario confirmó que una prueba manual con una cuenta
 autorizada inició sesión correctamente y redirigió a Productos; las credenciales
 no se compartieron ni fueron inspeccionadas.
 
+La Fase 4 se probó con 15 comprobaciones automatizadas: 15 PASS, 0 FAIL,
+0 SKIP y código de salida 0. Se verificaron lecturas y búsqueda reales mediante
+`ProductoDAO`, junto con fixtures para lista vacía, errores, valores nulos/cero
+y escape HTML. No se realizaron escrituras en PostgreSQL. `py_compile` terminó
+con código 0.
+
 ## 15. Seguridad y restricciones
 
 - `.env` contiene configuración local y está excluido por `.gitignore`.
@@ -312,12 +321,13 @@ no se compartieron ni fueron inspeccionadas.
 3. **Autenticación de usuarios** — implementada y probada con test_client y
    credenciales negativas; login real correcto confirmado manualmente por el
    usuario.
-4. **Listado y búsqueda de productos** — pendiente.
+4. **Listado y búsqueda de productos** — implementados y probados; las lecturas
+  pasan por `ProductoDAO`. Los formularios CRUD siguen deshabilitados.
 5. **Registro de productos** — pendiente.
 6. **Modificación y eliminación de productos** — pendiente.
 7. **Auditoría de seguridad** — pendiente.
 
-La Fase 3 está implementada y validada; no se ha iniciado la Fase 4.
+La Fase 4 está implementada y validada. No se ha iniciado la Fase 5.
 
 ## 17. Documentación y evidencias
 

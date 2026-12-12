@@ -13,6 +13,7 @@ from flask import (
     url_for,
 )
 
+from modelo.dao.producto_dao import ProductoDAO
 from modelo.dao.usuario_dao import UsuarioDAO
 
 
@@ -63,7 +64,40 @@ def contactos():
 @app.get("/productos")
 @login_required
 def productos():
-    return render_template("productos.html")
+    clave = request.args.get("clave", "").strip()
+    if len(clave) > 6:
+        return (
+            render_template(
+                "productos.html",
+                productos=[],
+                clave=clave,
+                error_clave=True,
+                sin_coincidencias=False,
+            ),
+            400,
+        )
+
+    try:
+        producto_dao = ProductoDAO()
+        if clave:
+            producto = producto_dao.buscar(clave)
+            productos_encontrados = [producto] if producto is not None else []
+        else:
+            productos_encontrados = producto_dao.consultar()
+    except (psycopg.Error, RuntimeError, ValueError) as exc:
+        app.logger.error(
+            "Product listing failed (type %s).",
+            type(exc).__name__,
+        )
+        return render_template("errorbd.html"), 503
+
+    return render_template(
+        "productos.html",
+        productos=productos_encontrados,
+        clave=clave,
+        error_clave=False,
+        sin_coincidencias=bool(clave and not productos_encontrados),
+    )
 
 
 @app.route("/login", methods=["GET", "POST"])
