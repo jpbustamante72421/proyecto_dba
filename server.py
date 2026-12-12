@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
@@ -18,6 +19,7 @@ from flask import (
 
 from modelo.dao.producto_dao import OperacionRechazada, ProductoDAO
 from modelo.dao.usuario_dao import UsuarioDAO
+from modelo.login_rate_limiter import LimitadorIntentosLogin
 
 
 MAX_PRECIO_MONEY = Decimal("92233720368547758.07")
@@ -112,6 +114,38 @@ app.config["SECRET_KEY"] = SECRET_KEY
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = False
+
+limitador_login = LimitadorIntentosLogin()
+_CLAVE_TOKEN_CSRF = "_csrf_token"
+
+
+def _obtener_token_csrf():
+    token = session.get(_CLAVE_TOKEN_CSRF)
+    if not isinstance(token, str) or not token.isascii():
+        token = secrets.token_urlsafe(32)
+        session[_CLAVE_TOKEN_CSRF] = token
+    return token
+
+
+app.jinja_env.globals["csrf_token"] = _obtener_token_csrf
+
+
+@app.before_request
+def validar_token_csrf():
+    if request.method != "POST":
+        return None
+
+    token_esperado = session.get(_CLAVE_TOKEN_CSRF)
+    token_recibido = request.form.get("csrf_token")
+    if (
+        not isinstance(token_esperado, str)
+        or not token_esperado.isascii()
+        or not isinstance(token_recibido, str)
+        or not token_recibido.isascii()
+        or not secrets.compare_digest(token_esperado, token_recibido)
+    ):
+        return render_template("error400.html"), 400
+    return None
 
 
 def login_required(view):
@@ -404,18 +438,28 @@ def login():
 
     nickname = request.form.get("nickname", "")
     password = request.form.get("password", "")
+    origen = request.remote_addr
+    if not limitador_login.reservar(origen, nickname):
+        flash(
+            "Demasiados intentos. Espera cinco minutos antes de volver a intentarlo.",
+            "warning",
+        )
+        return render_template("login.html", nickname=nickname), 429
 
     if not nickname.strip() or not password.strip():
+        limitador_login.registrar_fallo(origen, nickname)
         flash("Ingresa el nickname y la contraseña.", "danger")
         return render_template("login.html", nickname=nickname), 400
 
     if len(nickname) > 15 or len(password) > 10:
+        limitador_login.registrar_fallo(origen, nickname)
         flash("El nickname o la contraseña exceden la longitud permitida.", "danger")
         return render_template("login.html", nickname=nickname), 400
 
     try:
         usuario = UsuarioDAO().validar(nickname, password)
     except (psycopg.Error, RuntimeError, ValueError) as exc:
+        limitador_login.cancelar(origen, nickname)
         app.logger.error(
             "Authentication validation failed (type %s).",
             type(exc).__name__,
@@ -424,12 +468,15 @@ def login():
         return render_template("login.html", nickname=nickname), 503
 
     if usuario is None:
+        limitador_login.registrar_fallo(origen, nickname)
         flash("Nickname o contraseña incorrectos.", "danger")
         return render_template("login.html", nickname=nickname), 401
 
+    limitador_login.registrar_exito(origen, nickname)
     session.clear()
     session["nickname"] = usuario["nickname"]
     session["nombre"] = usuario["nombre"]
+    _obtener_token_csrf()
     flash(
         "Bienvenido, {}.".format(usuario["nombre"] or usuario["nickname"]),
         "success",

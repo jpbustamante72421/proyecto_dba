@@ -25,6 +25,7 @@
         method="post"
         action="{{ url_for('editar_producto', clave=producto.get('clave')) if modo_edicion|default(false) else url_for('nuevo_producto') }}"
     >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="row g-3">
             <div class="col-12 col-md-6">
                 <label class="form-label" for="clave">Clave</label>

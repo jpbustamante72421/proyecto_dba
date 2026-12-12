@@ -364,9 +364,13 @@ así que no se ejecutó un analizador de sintaxis JavaScript independiente.
 5. **Registro de productos** — implementado y probado; el alta usa validación de
    servidor y `ProductoDAO`.
 6. **Modificación y eliminación de productos** — implementadas y probadas.
-7. **Auditoría de seguridad** — pendiente.
+7. **Auditoría y correcciones autorizadas** — auditoría 7A completada; A-02
+   (CSRF) y A-03 (limitación de intentos) corregidos en 7B y probados.
 
-Las Fases 5 y 6 están implementadas y validadas. No se ha iniciado la Fase 7.
+Las Fases 1 a 6 están implementadas y validadas según los registros previos. La
+Fase 7 está implementada en el árbol de trabajo; sus cambios aún no están
+versionados en un commit. Solo se corrigieron A-02 y A-03. La aplicación no está
+preparada para producción.
 
 ## 17. Documentación y evidencias
 
@@ -381,3 +385,94 @@ siguientes archivos aparecen en el directorio de evidencias:
 Se inventariaron los nombres, pero no se inspeccionó visualmente el contenido
 interno de los PDF. No se encontraron otros archivos de evidencia aparte de
 `.gitkeep` y estos cuatro PDF.
+
+## 18. Fase 7: auditoría y correcciones de seguridad
+
+La auditoría 7A identificó once hallazgos. En 7B se corrigieron exclusivamente
+A-02 y A-03, sin cambios a PostgreSQL, rutinas almacenadas, DAOs,
+`requirements.txt` ni `.env`.
+
+- **A-02 — CSRF:** se genera un token con `secrets`, se conserva en la sesión y
+  se compara con `secrets.compare_digest` antes de atender cualquier POST. Los
+  formularios de login, alta/edición y eliminación lo envían como campo oculto.
+  Tokens ausentes o incorrectos devuelven HTTP 400 antes de invocar un DAO. El
+  token se renueva después de iniciar sesión.
+- **A-03 — intentos de login:** el limitador cuenta hasta cinco fallos en una
+  ventana móvil de cinco minutos por origen y por origen+nickname. Usa
+  `request.remote_addr`, `time.monotonic` y un `Lock`; no guarda contraseñas.
+  Los intentos bloqueados devuelven HTTP 429. La autenticación exitosa borra
+  únicamente el contador de la combinación, no los fallos generales del
+  origen. El almacenamiento tiene límites de 1.024 orígenes y 8.192
+  combinaciones, y limpia entradas expiradas.
+
+El limitador en memoria es apropiado para este proyecto académico local de un
+solo proceso. Se reinicia al detener Flask y no coordina varias instancias; no
+es una solución distribuida ni para producción. La limitación académica de
+contraseñas en texto plano permanece. En producción se requeriría una migración
+aprobada a hashes adaptativos con sal, como Argon2id, además de un limitador
+compartido.
+
+### Diagnóstico 7A: once hallazgos
+
+La gravedad y evidencia describen el estado observado durante la auditoría 7A.
+El estado indica si la corrección autorizada de 7B modificó ese hallazgo.
+
+| Hallazgo, gravedad y evidencia de 7A | Riesgo | Corrección recomendada y estado |
+|---|---|---|
+| **A-01 — Alto, limitación académica confirmada.** `modelo/dao/usuario_dao.py:11-16` enviaba la contraseña a la función PostgreSQL sin hashing; `README.md:339` documentaba la comparación en texto plano. | La filtración podría exponer credenciales reutilizables. La rutina y el esquema no se modificaron ni se reexaminaron en 7A. | Mantener la restricción académica en este proyecto. Para producción, migrar a un verificador de hash adaptativo con sal y evitar contraseñas reales. **Pendiente por restricción; no modificado.** |
+| **A-02 — Medio, confirmado.** Los POST de `templates/login.html:12`, `templates/producto_form.html:25` y `templates/productos.html:182` no incluían token CSRF; rutas mutables en `server.py:182,259,369`. | Un navegador puede ser inducido a enviar solicitudes no deseadas. SameSite no sustituye un token CSRF. | Token generado con `secrets`, asociado a la sesión y validado con `compare_digest` en todos los POST. **Corregido y probado en 7B.** |
+| **A-03 — Medio, ausencia en aplicación confirmada; infraestructura externa no verificada.** `server.py:398` no limitaba intentos de login. | Facilita intentos automatizados de adivinar credenciales. | Limitador en memoria por origen y origen+nickname, bloqueo HTTP 429 y expiración a cinco minutos. **Corregido y probado en 7B para un único proceso; proxy/infraestructura externa no verificados.** |
+| **A-04 — Medio, condicional al despliegue.** `server.py:114` configuraba `SESSION_COOKIE_SECURE=False`, compatible con HTTP local pero no con producción HTTPS. | Si se reutiliza en HTTPS, la cookie podría enviarse por HTTP. | Mantenerlo solo para desarrollo HTTP y activar `Secure` tras verificar HTTPS/proxy. **Pendiente; no modificado.** |
+| **A-05 — Medio, confirmado en la respuesta local probada.** `test_client` no recibió CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` ni `Permissions-Policy`; no se halló configuración en `server.py:104-114`. | Menor defensa en profundidad frente a framing, MIME sniffing y contenido no autorizado. | Añadir y probar cabeceras apropiadas; configurar HSTS solo bajo TLS. **Pendiente; no modificado.** |
+| **A-06 — Medio, confirmado.** `templates/base.html:8,129` cargaba Bootstrap 5.3.8 de CDN sin `integrity` ni `crossorigin`. | Dependencia de la cadena de suministro del CDN. | Añadir SRI verificado para los recursos exactos o servirlos localmente. **Pendiente; no modificado.** |
+| **A-07 — Medio, brecha de patrón confirmada; no se encontró un respaldo actual.** `.gitignore:21-27` ignoraba varios respaldos, pero `backup.sql` no quedaba excluido según `git check-ignore`. | Un respaldo SQL podría contener información sensible y agregarse accidentalmente. | Añadir patrones específicos de respaldos sin excluir scripts SQL de estructura; revisar antes de versionar. **Pendiente; no modificado.** |
+| **A-08 — Medio, valor local requiere verificación.** `server.py:104-111` comprobaba que `SECRET_KEY` no estuviera vacía, pero no la longitud ni entropía. El valor de `.env` no se inspeccionó ni se mostró; `load_dotenv` lo cargó en memoria para ejecutar la aplicación y las pruebas. | Una clave débil permitiría falsificar cookies de sesión. | Validar una política mínima y generar la clave con aleatoriedad criptográfica; verificar sin imprimirla. **Pendiente; `.env` no se modificó ni se expuso.** |
+| **A-09 — Medio, requiere verificación completa de rutinas.** `conexionbd.py:74` captura `NOTICE`; `server.py:318,384` presenta rechazos de procedimientos. No se auditó el contenido de todos los avisos en 7A. | Un `NOTICE` podría exponer detalles internos si una rutina los incluyera. | Auditar cada ruta de aviso y mostrar solo mensajes aprobados. En la ejecución 7B se observaron los NOTICE esperados de inserción, modificación, eliminación y rechazo; no se auditó exhaustivamente cada camino. **Verificación parcial; pendiente.** |
+| **A-10 — Bajo, confirmado.** `conexionbd.py:23-36` comprobaba presencia y convertía el puerto a entero, pero no rechazaba campos vacíos ni validaba el rango del puerto. | Errores de configuración aparecen al conectar y no al iniciar. | Validar espacios, campos requeridos y rango del puerto; conservar vacíos los secretos de `.env.example`. **Pendiente; no modificado.** |
+| **A-11 — Bajo, confirmado.** `templates/index.html:48-49` y `templates/servicios.html:30` describían autenticación como futura, aunque ya existía. | Información institucional desactualizada. | Actualizar esos textos en una fase autorizada. **Pendiente; no modificado.** |
+
+### Evidencias y pruebas de 7B
+
+La suite `pruebas/test_seguridad_fase7.py` terminó con **19 pruebas aprobadas,
+0 fallidas**. Incluyó CSRF ausente, incorrecto y cruzado entre sesiones;
+bloqueo de DAO antes de CSRF; login correcto y renovación de token; los cinco
+intentos y respuesta 429 del sexto; expiración con reloj controlado; concurrencia,
+cambio de nickname/navegador, contadores sin contraseñas y capacidad acotada.
+Las pruebas con PostgreSQL insertaron, buscaron, modificaron y eliminaron
+productos temporales creados por la propia prueba, comprobaron duplicado,
+validaciones, escape HTML, POST de borrado y rechazo de GET. `tearDown` consultó
+cada clave temporal y confirmó su ausencia.
+
+La suite existente `prueba_dao.py` terminó con **12 PASS, 0 FAIL, 0 SKIP**.
+Verificó el preflight de cinco rutinas, NOTICE esperados, persistencia,
+rollback, cierre de conexiones y limpieza de su registro temporal. `compileall`
+terminó con código 0 y `pip check` informó que no había dependencias rotas. Los
+errores de PostgreSQL de las pruebas web fueron simulados; las escrituras válidas
+de productos sí se ejecutaron contra PostgreSQL. Las pruebas de login correcto
+usan `UsuarioDAO` simulado y no utilizan credenciales reales.
+
+No se generaron capturas nuevas. La carpeta de evidencias contiene los cuatro
+PDF `F01_01` a `F01_04` y `.gitkeep`; faltan evidencias visuales de las Fases 2
+a 7, incluyendo capturas de la interfaz final. La interacción visual del modal
+no se declara validada en navegador.
+
+## 19. Contrato PostgreSQL observado y estado de producción
+
+El preflight ejecutado en 7B confirmó estas firmas/nombres usados por la capa
+DAO: `inventarios.consultar_productos` (INOUT `refcursor`),
+`inventarios.fn_buscar_producto`, `inventarios.insertar_producto` (sin prefijo
+`sp_`), `inventarios.sp_modificar_producto` e
+`inventarios.sp_eliminar_producto`. La autenticación usa
+`mantenimiento.fn_validar_usuario`. Los nombres físicos de columnas verificados
+para producto incluyen `unidad ` y `existencia ` con espacio final; la
+normalización de resultados los elimina antes de exponerlos a la aplicación.
+No se modificaron PostgreSQL ni sus rutinas. El preflight verificó las cinco
+rutinas de productos; no constituye una auditoría exhaustiva de todas las
+funciones del servidor.
+
+El uso de contraseñas en texto plano, cookies de desarrollo sin `Secure`, falta
+de cabeceras/SRI, validación incompleta de configuración, verificación parcial
+de NOTICE y textos desactualizados permanecen como riesgos o tareas según el
+alcance indicado. La limitación en memoria no es distribuida, y no se probaron
+HTTPS, proxy de producción ni defensa externa contra intentos. Por tanto, este
+proyecto académico **no está preparado para producción**.

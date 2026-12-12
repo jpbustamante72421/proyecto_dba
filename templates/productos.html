@@ -180,6 +180,7 @@
                             Cancelar
                         </button>
                         <form id="form-eliminar-producto" method="post" action="">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="btn btn-danger" type="submit">
                                 Eliminar
                             </button>

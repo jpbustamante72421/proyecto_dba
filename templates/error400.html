@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitud no válida | Mi Empresa{% endblock %}
+
+{% block content %}
+<section class="empresa-section empresa-card" aria-labelledby="titulo-error-solicitud">
+    <h1 id="titulo-error-solicitud" class="empresa-page-title">Solicitud no válida</h1>
+    <p role="alert">
+        No se pudo validar el token de seguridad. Recarga la página e inténtalo de nuevo.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Volver al inicio</a>
+</section>
+{% endblock %}
