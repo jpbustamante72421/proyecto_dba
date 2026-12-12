@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Error de conexión | Mi Empresa{% endblock %}
+
+{% block content %}
+<section class="empresa-section" aria-labelledby="titulo-error">
+    <header class="empresa-page-header">
+        <h1 id="titulo-error" class="empresa-page-title">No fue posible acceder a la información</h1>
+        <p class="empresa-page-subtitle">
+            Ocurrió un problema temporal al consultar la base de datos.
+        </p>
+    </header>
+
+    <div class="alert alert-danger" role="alert">
+        <p class="mb-0">
+            Intenta nuevamente más tarde. Si el problema continúa, solicita apoyo
+            al responsable del sistema.
+        </p>
+    </div>
+
+    <div class="empresa-actions">
+        <a class="btn btn-outline-primary" href="{{ url_for('index') }}">Regresar a Inicio</a>
+    </div>
+</section>
+{% endblock %}

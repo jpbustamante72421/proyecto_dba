@@ -1,0 +1,36 @@
+# Entornos virtuales
+venv/
+.venv/
+
+# Archivos compilados y cachés de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variables de entorno con credenciales
+.env
+.env.*
+!.env.example
+
+# Configuración local del editor
+.vscode/
+.idea/
+*.code-workspace
+
+# Respaldos y archivos de base de datos
+*.bak
+*.backup
+*.dump
+*.sql.gz
+*.tar
+*.tgz
+chatsdba.sql
+
+# Archivos temporales y registros de ejecución
+*.tmp
+*.temp
+*.log
+*.pid
+.cache/
+tmp/
+temp/

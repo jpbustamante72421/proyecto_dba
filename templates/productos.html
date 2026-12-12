@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Productos | Mi Empresa{% endblock %}
+
+{% block content %}
+<header class="empresa-page-header">
+    <h1 class="empresa-page-title">Productos</h1>
+    <p class="empresa-page-subtitle">
+        Vista provisional para la futura administración del inventario.
+    </p>
+</header>
+
+<section class="empresa-section" aria-labelledby="titulo-estado">
+    <div class="empresa-empty-state">
+        <h2 id="titulo-estado" class="h3">Módulo en preparación</h2>
+        <p>
+            La integración con la base de datos se realizará en una fase posterior.
+            Mientras tanto, no se muestran registros ni operaciones de inventario.
+        </p>
+        <div class="empresa-actions justify-content-center">
+            <a class="btn btn-outline-primary" href="{{ url_for('index') }}">Regresar a Inicio</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

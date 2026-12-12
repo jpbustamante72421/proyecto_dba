@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Contacto | Mi Empresa{% endblock %}
+
+{% block content %}
+<header class="empresa-page-header">
+    <h1 class="empresa-page-title">Contacto</h1>
+    <p class="empresa-page-subtitle">
+        Información general sobre la atención y el soporte del proyecto.
+    </p>
+</header>
+
+<section class="empresa-section" aria-labelledby="titulo-atencion">
+    <div class="empresa-card">
+        <h2 id="titulo-atencion" class="h3">Atención y soporte</h2>
+        <p>
+            Los datos institucionales de contacto aún están pendientes de
+            configuración. Esta sección se completará cuando se definan los canales
+            oficiales de atención.
+        </p>
+        <p class="text-body-secondary mb-0">
+            Por el momento, no se ofrecen formularios de contacto ni envío de
+            solicitudes.
+        </p>
+    </div>
+</section>
+
+<section class="empresa-section" aria-label="Navegación">
+    <div class="empresa-actions">
+        <a class="btn btn-outline-primary" href="{{ url_for('index') }}">Regresar a Inicio</a>
+    </div>
+</section>
+{% endblock %}

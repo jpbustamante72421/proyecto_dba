@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Mi Empresa{% endblock %}</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link
+        href="{{ url_for('static', filename='css/styles.css') }}"
+        rel="stylesheet"
+    >
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 p-3" href="#contenido-principal">
+        Ir al contenido principal
+    </a>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark empresa-navbar" aria-label="Navegación principal">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" href="{{ url_for('index') }}">Mi Empresa</a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menu-principal"
+                    aria-controls="menu-principal"
+                    aria-expanded="false"
+                    aria-label="Mostrar u ocultar navegación"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menu-principal">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a
+                                class="nav-link{% if request.endpoint == 'index' %} active{% endif %}"
+                                href="{{ url_for('index') }}"
+                                {% if request.endpoint == 'index' %}aria-current="page"{% endif %}
+                            >
+                                Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a
+                                class="nav-link{% if request.endpoint == 'servicios' %} active{% endif %}"
+                                href="{{ url_for('servicios') }}"
+                                {% if request.endpoint == 'servicios' %}aria-current="page"{% endif %}
+                            >
+                                Servicios
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a
+                                class="nav-link{% if request.endpoint == 'contactos' %} active{% endif %}"
+                                href="{{ url_for('contactos') }}"
+                                {% if request.endpoint == 'contactos' %}aria-current="page"{% endif %}
+                            >
+                                Contacto
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a
+                                class="nav-link{% if request.endpoint == 'productos' %} active{% endif %}"
+                                href="{{ url_for('productos') }}"
+                                {% if request.endpoint == 'productos' %}aria-current="page"{% endif %}
+                            >
+                                Productos
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-lg-center gap-2">
+                        {% if session.get('nickname') %}
+                            <span class="text-light">
+                                {{ session.get('nombre') or session.get('nickname') }}
+                            </span>
+                            {# La ruta /logout se implementará en la fase 3. #}
+                            <a class="btn btn-outline-light btn-sm" href="/logout">Cerrar sesión</a>
+                        {% else %}
+                            {# El enlace se actualizará cuando exista el endpoint login. #}
+                            <a class="btn btn-light btn-sm" href="{{ url_for('index') }}">Iniciar sesión</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    {% set mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+        {% set categorias_permitidas = ['success', 'danger', 'info', 'warning'] %}
+        <div class="container mt-3" aria-label="Mensajes de la aplicación">
+            {% for categoria, mensaje in mensajes %}
+                {% set clase_alerta = categoria if categoria in categorias_permitidas else 'info' %}
+                <div
+                    class="alert alert-{{ clase_alerta }} alert-dismissible fade show"
+                    role="alert"
+                >
+                    {{ mensaje }}
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Cerrar mensaje"
+                    ></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="contenido-principal" class="flex-grow-1 empresa-contenido">
+        <div class="container py-4">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="empresa-footer bg-light border-top py-3 mt-auto">
+        <div class="container text-center text-body-secondary">
+            <span class="fw-semibold">Mi Empresa</span>
+            <span class="d-block small">Sistema de gestión de productos</span>
+        </div>
+    </footer>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    ></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

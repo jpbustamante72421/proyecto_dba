@@ -1,0 +1,608 @@
+/* 1. Variables de diseño */
+:root {
+    --empresa-primary: #10243d;
+    --empresa-action: #2563eb;
+    --empresa-action-hover: #1d4ed8;
+    --empresa-background: #f4f6fa;
+    --empresa-surface: #ffffff;
+    --empresa-text: #10243d;
+    --empresa-text-secondary: #64748b;
+    --empresa-text-secondary-on-background: #596a7e;
+    --empresa-control-border: #64748b;
+    --empresa-border: #e2e8f0;
+    --empresa-success: #166534;
+    --empresa-danger: #b91c1c;
+    --empresa-warning: #92400e;
+    --empresa-info: #1e40af;
+
+    --empresa-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Arial, sans-serif;
+    --empresa-spacing-xs: 0.25rem;
+    --empresa-spacing-sm: 0.5rem;
+    --empresa-spacing-md: 1rem;
+    --empresa-spacing-lg: 1.5rem;
+    --empresa-spacing-xl: 2.5rem;
+    --empresa-radius-sm: 0.375rem;
+    --empresa-radius-md: 0.625rem;
+    --empresa-radius-lg: 0.875rem;
+    --empresa-shadow-sm: 0 0.125rem 0.375rem rgb(16 36 61 / 8%);
+    --empresa-shadow-md: 0 0.375rem 1.125rem rgb(16 36 61 / 12%);
+    --empresa-transition: 150ms ease-in-out;
+    --empresa-focus-ring: 0 0 0 0.25rem rgb(37 99 235 / 28%);
+
+    --bs-body-bg: var(--empresa-background);
+    --bs-body-color: var(--empresa-text);
+    --bs-font-sans-serif: var(--empresa-font-family);
+    --bs-border-color: var(--empresa-border);
+    --bs-border-radius: var(--empresa-radius-sm);
+    --bs-border-radius-lg: var(--empresa-radius-md);
+    --bs-link-color: var(--empresa-action);
+    --bs-link-hover-color: var(--empresa-action-hover);
+}
+
+/* 2. Estilos generales */
+html {
+    min-width: 0;
+}
+
+body {
+    font-family: var(--empresa-font-family);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--empresa-text);
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+p {
+    margin-bottom: var(--empresa-spacing-md);
+}
+
+a {
+    transition:
+        color var(--empresa-transition),
+        background-color var(--empresa-transition),
+        border-color var(--empresa-transition);
+}
+
+/* 3. Accesibilidad */
+:focus-visible {
+    outline: 0.1875rem solid var(--empresa-action);
+    outline-offset: 0.125rem;
+}
+
+.visually-hidden-focusable {
+    z-index: 1080;
+    max-width: calc(100% - 2rem);
+    color: var(--empresa-text);
+    background-color: var(--empresa-surface);
+    border: 0.0625rem solid var(--empresa-border);
+    border-radius: var(--empresa-radius-sm);
+    box-shadow: var(--empresa-shadow-md);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.visually-hidden-focusable:focus {
+    outline: 0.1875rem solid var(--empresa-action);
+    outline-offset: 0.125rem;
+}
+
+/* 4. Navegación */
+.empresa-navbar {
+    --bs-navbar-color: rgb(255 255 255 / 78%);
+    --bs-navbar-hover-color: #ffffff;
+    --bs-navbar-active-color: #ffffff;
+    --bs-navbar-brand-color: #ffffff;
+    --bs-navbar-brand-hover-color: #ffffff;
+    --bs-navbar-toggler-border-color: rgb(255 255 255 / 55%);
+    --bs-navbar-toggler-focus-width: 0.1875rem;
+
+    /* bg-dark tiene prioridad de utilidad; esta regla específica conserva
+       el color definido por el sistema visual sin modificar base.html. */
+    background-color: var(--empresa-primary) !important;
+    border-bottom: 0.0625rem solid rgb(255 255 255 / 12%);
+    box-shadow: var(--empresa-shadow-sm);
+}
+
+.empresa-navbar .container {
+    gap: var(--empresa-spacing-md);
+}
+
+.empresa-navbar .navbar-brand {
+    max-width: 100%;
+    font-size: 1.25rem;
+    letter-spacing: 0.01em;
+}
+
+.empresa-navbar .nav-link {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--empresa-radius-sm);
+    font-weight: 500;
+}
+
+.empresa-navbar .nav-link:hover {
+    background-color: rgb(255 255 255 / 10%);
+}
+
+.empresa-navbar .nav-link.active {
+    background-color: rgb(255 255 255 / 16%);
+    box-shadow: inset 0 -0.125rem 0 #ffffff;
+}
+
+.empresa-navbar .nav-link:focus-visible,
+.empresa-navbar .navbar-brand:focus-visible,
+.empresa-navbar .navbar-toggler:focus-visible {
+    outline: 0.1875rem solid #ffffff;
+    outline-color: #ffffff;
+    outline-offset: 0.125rem;
+    box-shadow: var(--empresa-focus-ring);
+}
+
+.empresa-navbar .navbar-toggler {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
+.empresa-navbar .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.95%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.empresa-navbar .text-light {
+    max-width: 15rem;
+    overflow-wrap: anywhere;
+}
+
+.empresa-navbar .btn-light {
+    --bs-btn-color: var(--empresa-primary);
+    --bs-btn-bg: var(--empresa-surface);
+    --bs-btn-border-color: var(--empresa-surface);
+    --bs-btn-hover-color: var(--empresa-primary);
+    --bs-btn-hover-bg: #e8eef7;
+    --bs-btn-hover-border-color: #e8eef7;
+    --bs-btn-active-color: var(--empresa-primary);
+    --bs-btn-active-bg: #dbe4f1;
+    --bs-btn-active-border-color: #dbe4f1;
+}
+
+.empresa-navbar .btn-outline-light {
+    --bs-btn-color: #ffffff;
+    --bs-btn-border-color: rgb(255 255 255 / 75%);
+    --bs-btn-hover-color: var(--empresa-primary);
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
+    --bs-btn-active-color: var(--empresa-primary);
+    --bs-btn-active-bg: #e8eef7;
+    --bs-btn-active-border-color: #e8eef7;
+}
+
+/* 5. Contenido y componentes reutilizables */
+.empresa-contenido {
+    min-width: 0;
+}
+
+.empresa-page-header {
+    margin-bottom: var(--empresa-spacing-lg);
+    padding-bottom: var(--empresa-spacing-md);
+    border-bottom: 0.0625rem solid var(--empresa-border);
+}
+
+.empresa-page-title {
+    margin-bottom: var(--empresa-spacing-sm);
+    overflow-wrap: anywhere;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.empresa-page-subtitle {
+    max-width: 48rem;
+    margin-bottom: 0;
+    color: var(--empresa-text-secondary-on-background);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+}
+
+.empresa-section {
+    margin-bottom: var(--empresa-spacing-xl);
+}
+
+.empresa-card,
+.empresa-hero,
+.empresa-auth-card {
+    background-color: var(--empresa-surface);
+    border: 0.0625rem solid var(--empresa-border);
+    border-radius: var(--empresa-radius-md);
+    box-shadow: var(--empresa-shadow-sm);
+}
+
+.empresa-card {
+    padding: var(--empresa-spacing-lg);
+}
+
+.empresa-hero {
+    padding: clamp(var(--empresa-spacing-lg), 5vw, var(--empresa-spacing-xl));
+}
+
+.empresa-empty-state {
+    padding: var(--empresa-spacing-xl) var(--empresa-spacing-md);
+    color: var(--empresa-text-secondary);
+    background-color: var(--empresa-surface);
+    border: 0.0625rem dashed var(--empresa-border);
+    border-radius: var(--empresa-radius-md);
+    text-align: center;
+}
+
+.empresa-auth-card {
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: clamp(var(--empresa-spacing-lg), 5vw, var(--empresa-spacing-xl));
+}
+
+.empresa-table-wrapper {
+    background-color: var(--empresa-surface);
+    border: 0.0625rem solid var(--empresa-border);
+    border-radius: var(--empresa-radius-md);
+    box-shadow: var(--empresa-shadow-sm);
+}
+
+.empresa-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--empresa-spacing-sm);
+}
+
+/* 6. Botones */
+.btn {
+    min-height: 2.75rem;
+    padding-inline: var(--empresa-spacing-md);
+    font-weight: 600;
+    transition:
+        color var(--empresa-transition),
+        background-color var(--empresa-transition),
+        border-color var(--empresa-transition),
+        box-shadow var(--empresa-transition);
+}
+
+.btn:focus-visible {
+    outline: 0.1875rem solid var(--empresa-action);
+    outline-offset: 0.125rem;
+    box-shadow: var(--empresa-focus-ring);
+}
+
+.empresa-navbar .btn:focus-visible {
+    outline-color: #ffffff;
+}
+
+.btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--empresa-action);
+    --bs-btn-border-color: var(--empresa-action);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--empresa-action-hover);
+    --bs-btn-hover-border-color: var(--empresa-action-hover);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #1e40af;
+    --bs-btn-active-border-color: #1e40af;
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: #94a3b8;
+    --bs-btn-disabled-border-color: #94a3b8;
+}
+
+.btn-secondary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--empresa-text-secondary);
+    --bs-btn-border-color: var(--empresa-text-secondary);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #475569;
+    --bs-btn-hover-border-color: #475569;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #334155;
+    --bs-btn-active-border-color: #334155;
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: #94a3b8;
+    --bs-btn-disabled-border-color: #94a3b8;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--empresa-action);
+    --bs-btn-border-color: var(--empresa-action);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--empresa-action);
+    --bs-btn-hover-border-color: var(--empresa-action);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--empresa-action-hover);
+    --bs-btn-active-border-color: var(--empresa-action-hover);
+    --bs-btn-disabled-color: #94a3b8;
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: #94a3b8;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #475569;
+    --bs-btn-border-color: var(--empresa-control-border);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #475569;
+    --bs-btn-hover-border-color: #475569;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #334155;
+    --bs-btn-active-border-color: #334155;
+    --bs-btn-disabled-color: #94a3b8;
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: #94a3b8;
+}
+
+.btn-danger {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--empresa-danger);
+    --bs-btn-border-color: var(--empresa-danger);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #991b1b;
+    --bs-btn-hover-border-color: #991b1b;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #7f1d1d;
+    --bs-btn-active-border-color: #7f1d1d;
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: #94a3b8;
+    --bs-btn-disabled-border-color: #94a3b8;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--empresa-danger);
+    --bs-btn-border-color: var(--empresa-danger);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--empresa-danger);
+    --bs-btn-hover-border-color: var(--empresa-danger);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #991b1b;
+    --bs-btn-active-border-color: #991b1b;
+    --bs-btn-disabled-color: #94a3b8;
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: #94a3b8;
+}
+
+/* 7. Formularios */
+.form-label {
+    margin-bottom: var(--empresa-spacing-sm);
+    color: var(--empresa-text);
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 2.75rem;
+    color: var(--empresa-text);
+    background-color: var(--empresa-surface);
+    border-color: var(--empresa-control-border);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--empresa-action);
+    outline: 0.1875rem solid var(--empresa-action);
+    outline-offset: 0.125rem;
+    box-shadow: var(--empresa-focus-ring);
+}
+
+.form-control[readonly],
+.form-select[disabled],
+.form-control:disabled,
+.form-select:disabled {
+    color: #475569;
+    background-color: #e9eef5;
+    opacity: 1;
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--empresa-danger);
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    border-color: var(--empresa-danger);
+    outline: 0.1875rem solid var(--empresa-danger);
+    outline-offset: 0.125rem;
+    box-shadow: 0 0 0 0.25rem rgb(185 28 28 / 24%);
+}
+
+.input-group-text {
+    color: var(--empresa-text);
+    background-color: #eef2f7;
+    border-color: var(--empresa-control-border);
+}
+
+.form-text {
+    color: var(--empresa-text-secondary);
+}
+
+.invalid-feedback {
+    color: var(--empresa-danger);
+    font-weight: 600;
+}
+
+/* 8. Tablas */
+.table {
+    --bs-table-color: var(--empresa-text);
+    --bs-table-bg: var(--empresa-surface);
+    --bs-table-border-color: var(--empresa-border);
+    --bs-table-striped-bg: #f8fafc;
+    --bs-table-striped-color: var(--empresa-text);
+    --bs-table-hover-bg: #edf3fb;
+    --bs-table-hover-color: var(--empresa-text);
+
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.75rem 1rem;
+}
+
+.table > thead {
+    --bs-table-bg: var(--empresa-primary);
+    --bs-table-color: #ffffff;
+    --bs-table-border-color: #334b67;
+}
+
+.table th {
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.table td {
+    overflow-wrap: anywhere;
+}
+
+.table .empresa-actions {
+    flex-wrap: nowrap;
+}
+
+.table .empresa-number {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.empresa-table-wrapper .table-responsive {
+    border-radius: inherit;
+}
+
+/* 9. Alertas */
+.alert {
+    border-width: 0.0625rem;
+    border-left-width: 0.25rem;
+    box-shadow: var(--empresa-shadow-sm);
+}
+
+.alert-success {
+    --bs-alert-color: var(--empresa-success);
+    --bs-alert-bg: #f0fdf4;
+    --bs-alert-border-color: #bbf7d0;
+}
+
+.alert-danger {
+    --bs-alert-color: var(--empresa-danger);
+    --bs-alert-bg: #fef2f2;
+    --bs-alert-border-color: #fecaca;
+}
+
+.alert-info {
+    --bs-alert-color: var(--empresa-info);
+    --bs-alert-bg: #eff6ff;
+    --bs-alert-border-color: #bfdbfe;
+}
+
+.alert-warning {
+    --bs-alert-color: var(--empresa-warning);
+    --bs-alert-bg: #fffbeb;
+    --bs-alert-border-color: #fde68a;
+}
+
+.alert .btn-close {
+    opacity: 0.7;
+}
+
+.alert .btn-close:hover {
+    opacity: 1;
+}
+
+/* 10. Footer */
+.empresa-footer {
+    --bs-light-rgb: 255, 255, 255;
+    --bs-border-color: var(--empresa-border);
+
+    color: var(--empresa-text-secondary);
+    background-color: var(--empresa-surface);
+}
+
+/* 11. Responsividad */
+@media (max-width: 991.98px) {
+    .empresa-navbar .navbar-collapse {
+        padding-top: var(--empresa-spacing-md);
+        padding-bottom: var(--empresa-spacing-sm);
+    }
+
+    .empresa-navbar .navbar-nav {
+        gap: var(--empresa-spacing-xs);
+    }
+
+    .empresa-navbar .nav-link {
+        padding-inline: var(--empresa-spacing-md);
+    }
+
+    .empresa-navbar .d-flex {
+        flex-wrap: wrap;
+        padding-top: var(--empresa-spacing-sm);
+    }
+
+    .empresa-navbar .text-light {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .empresa-contenido .container {
+        padding-inline: var(--empresa-spacing-md);
+    }
+
+    .empresa-page-header {
+        margin-bottom: var(--empresa-spacing-md);
+    }
+
+    .empresa-card,
+    .empresa-hero,
+    .empresa-auth-card {
+        padding: var(--empresa-spacing-md);
+        border-radius: var(--empresa-radius-sm);
+    }
+
+    .empresa-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .empresa-actions .btn {
+        width: 100%;
+    }
+
+    .table .empresa-actions {
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: nowrap;
+    }
+
+    .table .empresa-actions .btn {
+        width: auto;
+        min-width: 2.75rem;
+    }
+
+    .table > :not(caption) > * > * {
+        padding: 0.625rem 0.75rem;
+    }
+
+    .empresa-footer {
+        padding-inline: var(--empresa-spacing-md);
+    }
+}
+
+/* 12. Preferencias de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

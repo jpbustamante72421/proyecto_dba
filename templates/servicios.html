@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Servicios | Mi Empresa{% endblock %}
+
+{% block content %}
+<header class="empresa-page-header">
+    <h1 class="empresa-page-title">Servicios</h1>
+    <p class="empresa-page-subtitle">
+        Conoce los módulos previstos para apoyar la gestión de información
+        empresarial dentro del proyecto académico.
+    </p>
+</header>
+
+<section class="empresa-section" aria-labelledby="titulo-servicios">
+    <h2 id="titulo-servicios" class="visually-hidden">Módulos de servicio previstos</h2>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <article class="empresa-card h-100">
+                <h3 class="h5">Administración de inventarios</h3>
+                <p class="text-body-secondary mb-0">
+                    Módulo previsto para organizar productos, existencias y datos
+                    relacionados con el inventario.
+                </p>
+            </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <article class="empresa-card h-100">
+                <h3 class="h5">Gestión de acceso</h3>
+                <p class="text-body-secondary mb-0">
+                    Módulo previsto para controlar el acceso de usuarios cuando se
+                    implemente la autenticación.
+                </p>
+            </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <article class="empresa-card h-100">
+                <h3 class="h5">Consulta de productos</h3>
+                <p class="text-body-secondary mb-0">
+                    Vista prevista para consultar información de productos después
+                    de integrar la base de datos.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="empresa-section" aria-label="Enlaces relacionados">
+    <div class="empresa-actions">
+        <a class="btn btn-primary" href="{{ url_for('productos') }}">Ver productos</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('contactos') }}">Ir a contacto</a>
+    </div>
+</section>
+{% endblock %}

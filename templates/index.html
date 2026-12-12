@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio | Mi Empresa{% endblock %}
+
+{% block content %}
+<section class="empresa-hero empresa-section" aria-labelledby="titulo-inicio">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <p class="text-uppercase text-primary fw-semibold mb-2">Sistema de gestión empresarial</p>
+            <h1 id="titulo-inicio" class="empresa-page-title">Bienvenido a Mi Empresa</h1>
+            <p class="empresa-page-subtitle">
+                Una plataforma académica orientada a organizar información de productos
+                y apoyar la administración de inventarios en futuras fases.
+            </p>
+        </div>
+        <div class="col-lg-4">
+            <div class="empresa-actions justify-content-lg-end">
+                <a class="btn btn-primary" href="{{ url_for('productos') }}">Consultar productos</a>
+                <a class="btn btn-outline-primary" href="{{ url_for('servicios') }}">Ver servicios</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="empresa-section" aria-labelledby="titulo-modulos">
+    <div class="empresa-page-header">
+        <h2 id="titulo-modulos" class="h3 mb-2">Módulos previstos</h2>
+        <p class="empresa-page-subtitle">
+            La aplicación se organizará en módulos que serán implementados
+            progresivamente.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <article class="empresa-card h-100">
+                <h3 class="h5">Inventarios</h3>
+                <p class="text-body-secondary mb-0">
+                    Módulo previsto para consultar y administrar la información de
+                    productos y existencias.
+                </p>
+            </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <article class="empresa-card h-100">
+                <h3 class="h5">Acceso de usuarios</h3>
+                <p class="text-body-secondary mb-0">
+                    Módulo previsto para gestionar el acceso autorizado de usuarios
+                    cuando se implemente la autenticación.
+                </p>
+            </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <article class="empresa-card h-100">
+                <h3 class="h5">Asistencia</h3>
+                <p class="text-body-secondary mb-0">
+                    Información institucional y canales de apoyo que se configurarán
+                    en etapas posteriores del proyecto.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

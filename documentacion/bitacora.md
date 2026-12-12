@@ -1,0 +1,62 @@
+# Bitácora del proyecto
+
+La columna «Prompt que usamos» conserva el identificador y el título o frase
+literal del objetivo que está disponible en el historial. No transcribe el cuerpo
+íntegro de cada prompt; por ello, estos registros son **resúmenes provisionales**
+y no deben considerarse un archivo textual completo de prompts.
+
+| Fase | Prompt que usamos | Qué tuvimos que corregir o ajustar | Qué aprendimos |
+|---|---|---|---|
+| 1.1 — Estructura inicial | Extracto literal: «TAREA ÚNICA: CREAR LA ESTRUCTURA INICIAL DEL PROYECTO». Resumen provisional. | Se creó la estructura solicitada conservando `venv/` y `requirements.txt`. Durante la inspección se detectó que `requirements.txt` usaba UTF-16 con BOM; la conversión se registró en 1.1.1. | Inspeccionar primero el directorio evita sobrescribir elementos existentes y permite limitar el cambio a los archivos faltantes. |
+| 1.1.1 — Corrección de codificación | Extracto literal: «Verifica la codificación actual del archivo requirements.txt y, si efectivamente utiliza UTF-16, conviértelo a UTF-8 sin BOM». Resumen provisional. | `requirements.txt` se convirtió de UTF-16 con BOM a UTF-8 sin BOM. Se conservaron orden, nombres y versiones; se verificó igualdad del texto y se ejecutó `pip check`. | La codificación debe validarse con bytes y decodificación, y la integridad del contenido con una comparación antes/después, no con una regeneración de dependencias. |
+| 1.2 — Configuración inicial Flask | Extracto literal: «TAREA ÚNICA: CONFIGURAR EL PUNTO DE ENTRADA DE FLASK EN SERVER.PY». Resumen provisional. | Se implementaron las rutas GET iniciales, carga de `.env`, validación de `SECRET_KEY` y ejecución local con debug desactivado. La compilación de `server.py` terminó con código 0. | El bloque `__main__` evita arrancar el servidor al importar el módulo; una clave obligatoria debe validarse antes de servir solicitudes. |
+| 1.2.1 — Configuración local | Extracto literal: «TAREA ÚNICA: CONFIGURAR EL ENTORNO LOCAL Y VERIFICAR LA EJECUCIÓN DE FLASK». Resumen provisional. | Se verificó la exclusión de `.env`, se creó el archivo local con una clave generada en el entorno y se comprobaron rutas con `test_client`. No se creó repositorio Git. | La configuración local sensible debe permanecer fuera del control de versiones; las pruebas HTTP pueden ejecutarse sin conexión a PostgreSQL. |
+| 1.3 — Plantilla base y navegación | Extracto literal: «TAREA ÚNICA: IMPLEMENTAR TEMPLATES/BASE.HTML». Resumen provisional. | La plantilla común incorporó navegación, sesión provisional, mensajes flash y bloques Jinja2. Unas comparaciones iniciales fallaron por la codificación de acentos en la consola; se repitieron con comparaciones compatibles y aprobaron. | Una prueba que compara texto Unicode debe considerar la codificación de la consola; un falso negativo del script no demuestra por sí solo un defecto de la plantilla. |
+| 1.4 — Identidad visual y CSS | Extracto literal: «Fase 1 — Prompt 1.4: Identidad visual y estilos CSS». Resumen provisional. | Se implementó el sistema visual en `styles.css`. La primera revisión de contraste encontró `#64748B` sobre el fondo general con 4.40:1; se añadió una variante más oscura para texto sobre ese fondo. No había analizador CSS ni navegador disponibles. | Calcular el contraste de cada combinación efectiva puede revelar casos límite que no se ven al revisar la paleta de forma aislada. |
+| 1.4.1 — Correcciones de calidad CSS | Extracto literal: «Fase 1 — Prompt 1.4.1: Correcciones de calidad CSS posteriores a auditoría técnica». Resumen provisional. | Se mejoró el borde de controles interactivos, se conservaron las imágenes de validación Bootstrap, se separaron acciones generales y de tablas, se ajustó el fondo del footer y se hicieron explícitos los contornos de foco. | Las reglas responsivas y los indicadores de foco deben revisarse por componente y contexto, no solo globalmente. |
+| 1.5 — Implementación de plantillas públicas | Extracto literal: «Fase 1 — Prompt 1.5: Implementación de plantillas públicas y páginas provisionales». Resumen provisional. | Se implementaron cinco plantillas hijas con enlaces a endpoints existentes y contenido no funcional claramente presentado como provisional. Una comprobación temporal de texto falló por comparación Unicode en PowerShell; repetida con escapes Unicode explícitos, aprobó. | Las páginas provisionales deben distinguir planes futuros de funciones ya implementadas y no presentar datos ficticios como reales. |
+| 1.6 — Auditoría integral | Extracto literal: «Fase 1 — Prompt 1.6: Auditoría integral y pruebas de aceptación». Resumen provisional. | En una comprobación se esperaba `text/javascript`, pero Flask devolvió el MIME válido `application/javascript`; se corrigió la expectativa de la prueba, no la aplicación. La falta de repositorio impidió verificar rastreo de `.env`. | Las pruebas deben aceptar los tipos MIME permitidos por el requisito y separar limitaciones del entorno de defectos del sistema. |
+| 1.6.1 — Cierre de pruebas pendientes | Extracto literal: «Fase 1 — Prompt 1.6.1: Cierre de pruebas de aceptación pendientes». Resumen provisional. | Hubo errores en scripts de prueba: comillas/transmisión PowerShell, comparación Unicode, orden incorrecto de tuplas `_flashes`, expectativa equivocada de escape HTML y colisión entre el módulo `html` y una variable. Se corrigieron los scripts y la suite final aprobó 9 grupos, 0 fallidos, código 0. La validación visual de doce comprobaciones fue confirmada manualmente por el usuario; no fue ejecutada por Copilot. | Hay que verificar la estructura real de los datos de sesión, comparar el HTML según su escape esperado y evitar nombres que oculten módulos. La prueba debe aislar errores del arnés de los defectos de aplicación. |
+| 1.7 — Cierre documental | Extracto literal: «Fase 1 — Prompt 1.7: Cierre documental de la Fase 1». Resumen provisional. | Se contrastaron versiones instaladas, rutas, estructura y nombres de evidencias. No se abrió `.env`; PostgreSQL no se verificó mediante conexión por estar fuera del alcance. | La documentación debe diferenciar versiones comprobadas localmente, datos declarados para fases futuras, evidencia solo inventariada y funcionalidad realmente implementada. |
+
+## Incidencias de pruebas y defectos de aplicación
+
+Las incidencias reportadas para los prompts 1.3 a 1.6.1 fueron problemas del
+arnés de pruebas o de las expectativas de comprobación, no defectos persistentes
+de la aplicación:
+
+- Comillas y transmisión de scripts desde PowerShell.
+- Comparaciones de caracteres Unicode afectadas por la codificación de consola.
+- Limitaciones iniciales al analizar HTML y distinguir enlaces dentro de `main`
+  de los enlaces de navegación.
+- Falsos positivos al comprobar enlaces internos fuera del contenedor esperado.
+- Expectativa MIME demasiado restrictiva para JavaScript.
+- Orden incorrecto de los elementos en las tuplas `_flashes`.
+- Comparación inicial que no esperaba la representación escapada del HTML.
+- Colisión de nombres entre el módulo estándar `html` y una variable del script.
+
+Tras corregir los scripts, las pruebas correspondientes terminaron aprobadas.
+No se registró un defecto de código que requiriera corrección en la aplicación.
+
+## Evidencias inventariadas
+
+Se verificaron únicamente los nombres de archivos existentes; el contenido
+interno de los PDF no se inspeccionó:
+
+- [F01_01_inicio.pdf](evidencias/F01_01_inicio.pdf)
+- [F01_02_servicios.pdf](evidencias/F01_02_servicios.pdf)
+- [F01_03_contacto.pdf](evidencias/F01_03_contacto.pdf)
+- [F01_04_productos.pdf](evidencias/F01_04_productos.pdf)
+
+No se encontraron otros archivos de evidencia aparte de `.gitkeep` y estos
+cuatro PDF. La evidencia de validación visual corresponde a la confirmación
+manual del usuario de doce comprobaciones aprobadas; no se atribuye esa revisión
+visual a Copilot.
+
+## Registros históricos pendientes
+
+Los identificadores y objetivos citados arriba son extractos literales
+disponibles en el historial, acompañados de resúmenes factuales. Los cuerpos
+íntegros de los prompts no están transcritos en esta bitácora. Para convertir
+estos registros provisionales en transcripciones completas, se necesita
+incorporar el texto íntegro original de cada prompt.
