@@ -80,11 +80,9 @@
                             <span class="text-light">
                                 {{ session.get('nombre') or session.get('nickname') }}
                             </span>
-                            {# La ruta /logout se implementará en la fase 3. #}
-                            <a class="btn btn-outline-light btn-sm" href="/logout">Cerrar sesión</a>
+                            <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Cerrar sesión</a>
                         {% else %}
-                            {# El enlace se actualizará cuando exista el endpoint login. #}
-                            <a class="btn btn-light btn-sm" href="{{ url_for('index') }}">Iniciar sesión</a>
+                            <a class="btn btn-light btn-sm" href="{{ url_for('login') }}">Iniciar sesión</a>
                         {% endif %}
                     </div>
                 </div>

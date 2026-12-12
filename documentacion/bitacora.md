@@ -19,6 +19,7 @@ y no deben considerarse un archivo textual completo de prompts.
 | 1.6.1 — Cierre de pruebas pendientes | Extracto literal: «Fase 1 — Prompt 1.6.1: Cierre de pruebas de aceptación pendientes». Resumen provisional. | Hubo errores en scripts de prueba: comillas/transmisión PowerShell, comparación Unicode, orden incorrecto de tuplas `_flashes`, expectativa equivocada de escape HTML y colisión entre el módulo `html` y una variable. Se corrigieron los scripts y la suite final aprobó 9 grupos, 0 fallidos, código 0. La validación visual de doce comprobaciones fue confirmada manualmente por el usuario; no fue ejecutada por Copilot. | Hay que verificar la estructura real de los datos de sesión, comparar el HTML según su escape esperado y evitar nombres que oculten módulos. La prueba debe aislar errores del arnés de los defectos de aplicación. |
 | 1.7 — Cierre documental | Extracto literal: «Fase 1 — Prompt 1.7: Cierre documental de la Fase 1». Resumen provisional. | Se contrastaron versiones instaladas, rutas, estructura y nombres de evidencias. No se abrió `.env`; PostgreSQL no se verificó mediante conexión por estar fuera del alcance. | La documentación debe diferenciar versiones comprobadas localmente, datos declarados para fases futuras, evidencia solo inventariada y funcionalidad realmente implementada. |
 | 2 — Conexión PostgreSQL y ProductoDAO | Extracto literal: «Implementar y probar la capa de acceso a datos de productos correspondiente a la Fase 2 del proyecto Mi Empresa». Resumen del prompt disponible en el historial. | Se confirmaron los nombres reales de las rutinas y las columnas físicas `unidad ` y `existencia ` (con espacio final), incluida la rutina `insertar_producto` sin prefijo `sp_` y la consulta con `refcursor`. Se implementaron `ConexionBD`, `ProductoDAO` y `prueba_dao.py`. Antes de la ejecución final se ajustó el arnés para reportar omisiones como SKIP y mantener el resumen ante un preflight bloqueado. La compilación terminó con código 0; la ejecución real terminó con 12 PASS, 0 FAIL, 0 SKIP y código 0. | Verificar metadatos y definiciones reales antes de integrar evita asumir nombres de columnas o firmas. Los avisos NOTICE deben distinguir confirmaciones de rechazos; las pruebas de escritura deben comprobar alcance, persistencia independiente, rollback y limpieza exclusiva de datos temporales propios. |
+| 3 — Autenticación y protección de rutas | Extracto literal: «Implementar y probar la autenticación de usuarios y la protección de rutas correspondientes a la Fase 3 del proyecto Mi Empresa». Resumen del prompt disponible en el historial. | Se verificó `mantenimiento.fn_validar_usuario(p_nickname character varying, p_password character varying) RETURNS TABLE(nickname character varying, nombre character varying)`. La función rechaza valores vacíos o nulos y devuelve cero filas para credenciales incorrectas. Se implementaron `UsuarioDAO`, login/logout, protección de `/productos` y el formulario. La primera ejecución automatizada tuvo dos comparaciones de texto afectadas por Unicode en PowerShell; el arnés se ajustó con escapes Unicode explícitos. Las 23 pruebas Flask/PostgreSQL y 2 pruebas unitarias del DAO aprobaron; ambos procesos terminaron con código 0. El usuario confirmó manualmente login real correcto y redirección a Productos, sin compartir credenciales. | Inspeccionar la función existente permite conservar su contrato sin modificar PostgreSQL. Las contraseñas se comparan como están almacenadas por requisito académico; el almacenamiento en texto plano es una limitación grave que debe quedar explícita. Las pruebas automatizadas simulan la credencial válida; una confirmación manual aparte acredita el flujo real sin divulgar credenciales. |
 
 ## Incidencias de pruebas y defectos de aplicación
 
@@ -47,6 +48,18 @@ con las definiciones verificadas. Se confirmó rollback, conexiones cerradas
 (cero abiertas al finalizar), persistencia mediante conexiones independientes
 y eliminación del único registro temporal creado por la prueba. No se modificó
 ningún producto preexistente.
+
+En la Fase 3 se inspeccionó la definición de la función de autenticación sin
+consultar directamente registros de usuarios. Las llamadas reales desde
+`UsuarioDAO` devolvieron `None` para valores vacíos, nulos, incorrectos y un
+intento de inyección SQL; también se comprobó el cierre de la conexión. La suite
+Flask terminó con código 0: 23 PASS y 0 FAIL, incluyendo login simulado,
+validación de campos, sesión sin contraseña, logout, protección de rutas,
+errores de conexión con respuesta genérica y rutas públicas. Dos pruebas
+adicionales del DAO comprobaron el mapeo de usuario y rollback/cierre ante
+excepción; terminaron con código 0. La autenticación correcta contra una cuenta
+real fue confirmada manualmente por el usuario. Las credenciales no se
+proporcionaron al asistente ni se registraron.
 
 ## Evidencias inventariadas
 

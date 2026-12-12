@@ -10,9 +10,9 @@ Mi Empresa.
 
 Mi Empresa es una aplicación web académica para un proyecto de autenticación de
 usuarios y administración de productos. La interfaz inicial está construida con
-Flask, Jinja2 y Bootstrap. La integración con PostgreSQL, la autenticación y las
-operaciones CRUD están previstas para fases posteriores y todavía no están
-implementadas.
+Flask, Jinja2 y Bootstrap. La autenticación consulta PostgreSQL mediante una
+función almacenada. Las operaciones CRUD de productos aún no están integradas
+con la interfaz web.
 
 ## 3. Objetivo académico
 
@@ -22,23 +22,24 @@ funciones y procedimientos almacenados para el acceso futuro a la base de datos.
 
 ## 4. Estado actual del desarrollo
 
-La Fase 1 — Plantilla base con Bootstrap — está técnicamente completada y
-versionada en Git. La Fase 2 — Conexión PostgreSQL y `ProductoDAO` — también
-está implementada y sus pruebas reales de aceptación finalizaron correctamente.
+Las Fases 1 y 2 están implementadas, probadas y versionadas en Git. La
+implementación de la Fase 3 agrega autenticación y protección de `/productos`;
+el usuario confirmó manualmente que el login con una cuenta autorizada funcionó
+y redirigió a Productos. No se compartieron credenciales en esta conversación.
 
-- Hay cuatro rutas GET públicas.
-- Hay cinco plantillas hijas: inicio, servicios, contacto, productos y error de
-  base de datos.
+- Las páginas públicas existentes son Inicio, Servicios y Contacto. `/login`
+  ofrece autenticación; `/productos` requiere sesión.
+- Hay seis plantillas hijas: inicio, servicios, contacto, productos, error de
+  base de datos e inicio de sesión.
 - La página de productos es provisional y no consulta ni muestra datos.
-- El botón «Iniciar sesión» todavía no autentica usuarios.
 - `ConexionBD` centraliza conexiones psycopg, transacciones y avisos NOTICE.
 - `ProductoDAO` consulta, busca, inserta, modifica y elimina productos mediante
   las funciones y procedimientos almacenados existentes.
 - Las pruebas de integración confirmaron las operaciones contra PostgreSQL,
   rollback, persistencia entre conexiones independientes y cierre de conexiones.
 - La capa de productos todavía no está integrada con rutas o formularios Flask.
-- `UsuarioDAO` no implementa autenticación; el botón «Iniciar sesión» sigue sin
-  autenticar usuarios.
+- `UsuarioDAO` y las rutas de login/logout validan credenciales mediante
+  `mantenimiento.fn_validar_usuario`.
 - No se ha implementado la interfaz CRUD de productos.
 
 ## 5. Tecnologías utilizadas
@@ -49,14 +50,14 @@ Versiones comprobadas en el entorno virtual o en los archivos actuales:
 |---|---:|---|
 | Python | 3.10.11 | Intérprete del entorno virtual |
 | Flask | 3.1.3 | Aplicación web |
-| psycopg | 3.3.10 | Conexión y acceso a datos de productos |
+| psycopg | 3.3.10 | Conexión y acceso a datos |
 | python-dotenv | 1.2.4 | Carga de variables locales |
 | Bootstrap | 5.3.8 | CSS y JavaScript desde CDN |
-| PostgreSQL | 18.7 | Conexión verificada; pruebas reales de `ProductoDAO` ejecutadas |
+| PostgreSQL | 18.7 | Conexión verificada; pruebas de `ProductoDAO` y función de autenticación |
 
 `requirements.txt` conserva 12 dependencias con versiones fijadas. La interfaz
 y las plantillas usan Jinja2, incluido como dependencia de Flask. No se
-instalaron dependencias adicionales para la Fase 2.
+instalaron dependencias adicionales para la Fase 3.
 
 ## 6. Arquitectura prevista
 
@@ -70,8 +71,11 @@ utiliza las funciones y procedimientos almacenados existentes; no ejecuta DML
 directo contra la tabla `producto`. `ConexionBD` gestiona configuración,
 conexiones y transacciones.
 
-La conexión y `ProductoDAO` están implementados. `UsuarioDAO`, la autenticación
-y la integración de estas capas con rutas Flask siguen pendientes.
+La conexión, `ProductoDAO`, `UsuarioDAO` y la autenticación están implementados.
+El DAO de usuarios invoca la función almacenada existente, no consulta la tabla
+de usuarios directamente. La validación satisfactoria con una cuenta real fue
+confirmada manualmente por el usuario. La interfaz CRUD de productos sigue
+pendiente.
 
 ## 7. Estructura de directorios
 
@@ -92,11 +96,11 @@ proyecto_dba/
 │   └── dao/
 │       ├── __init__.py
 │       ├── producto_dao.py
-│       └── usuario_dao.py
+│       └── usuario_dao.py       # autenticación mediante función almacenada
 ├── templates/
 │   ├── base.html
 │   ├── index.html
-│   ├── login.html              # plantilla reservada, sin login funcional
+│   ├── login.html
 │   ├── productos.html
 │   ├── producto_form.html      # plantilla reservada
 │   ├── servicios.html
@@ -121,18 +125,19 @@ proyecto_dba/
         └── F01_04_productos.pdf
 ```
 
-`login.html` y `producto_form.html` son plantillas reservadas, sin funcionalidad
-de autenticación o CRUD. `usuario_dao.py` también permanece pendiente.
+`producto_form.html` es una plantilla reservada sin funcionalidad CRUD.
+`login.html` presenta la autenticación implementada, cuya prueba manual correcta
+fue confirmada por el usuario.
 
 ## 8. Requisitos previos
 
 - Windows y PowerShell.
 - Python 3.10.11.
 - Acceso a Internet para cargar Bootstrap 5.3.8 desde CDN.
-- Git; el repositorio está inicializado y la Fase 1 está versionada. La Fase 2
-  queda pendiente de su propio cierre mediante Git.
+- Git; las Fases 1 y 2 están versionadas.
 - PostgreSQL 18.7 para ejecutar las pruebas de integración de `ProductoDAO`.
-  No es necesario para ejecutar las páginas públicas de Flask.
+  También se requiere para autenticar usuarios. No es necesario para abrir las
+  páginas públicas de Inicio, Servicios y Contacto.
 
 ## 9. Instalación del entorno virtual
 
@@ -160,7 +165,7 @@ Con el entorno virtual existente:
 ```
 
 Este comando instala las versiones fijadas en `requirements.txt`. No se
-instalaron dependencias adicionales para la Fase 2.
+instalaron dependencias adicionales para la Fase 3.
 
 ## 11. Configuración de variables de entorno
 
@@ -206,8 +211,8 @@ print("SECRET_KEY generada y guardada; el valor no se muestra.")
 ```
 
 No sobrescribas una clave ya configurada. `.env` está excluido por `.gitignore`;
-no debe compartirse ni añadirse a Git. Mantén `DB_PASSWORD` vacía mientras no se
-configure la conexión de la fase posterior.
+no debe compartirse ni añadirse a Git. Configura `DB_PASSWORD` localmente para
+que la aplicación pueda conectarse; no compartas ese valor.
 
 ## 12. Ejecución local
 
@@ -227,11 +232,12 @@ al importar `server.py`.
 | GET | `/` | `index` | Página institucional |
 | GET | `/servicios` | `servicios` | Información de módulos previstos |
 | GET | `/contacto` | `contactos` | Información de contacto pendiente |
-| GET | `/productos` | `productos` | Vista provisional; no consulta la base de datos |
+| GET | `/productos` | `productos` | Vista provisional; requiere sesión autenticada |
+| GET, POST | `/login` | `login` | Formulario y validación de credenciales |
+| GET | `/logout` | `logout` | Cierre de sesión |
 
-La ruta de productos no muestra productos ficticios. El botón de inicio de sesión
-es provisional y no implementa autenticación. Las rutas `/login` y `/logout`
-todavía no existen.
+La ruta de productos no muestra productos ficticios. El acceso requiere una
+sesión autenticada; el CRUD visual todavía no está implementado.
 
 ## 14. Pruebas realizadas
 
@@ -261,6 +267,20 @@ NOTICE de éxito y rechazo coincidieron con los esperados; las conexiones
 independientes confirmaron persistencia y eliminación. La limpieza eliminó
 únicamente el producto temporal creado por la prueba.
 
+La Fase 3 se probó con Flask `test_client`, datos ficticios y llamadas a la
+función PostgreSQL para valores vacíos, nulos, incorrectos y un intento de
+inyección SQL: 23 PASS, 0 FAIL, código de salida 0. Además, dos pruebas del DAO
+comprobaron el mapeo de usuario y rollback/cierre ante excepción: 2 PASS, 0 FAIL,
+con código de salida 0. En total, 25 comprobaciones automatizadas aprobaron. Se
+comprobaron la sesión sin contraseña, logout, protección de `/productos`,
+errores de conexión con respuesta genérica, configuración de cookies y
+disponibilidad de las rutas públicas.
+
+El flujo de éxito web se probó con `UsuarioDAO` simulado para no inventar una
+cuenta. Después, el usuario confirmó que una prueba manual con una cuenta
+autorizada inició sesión correctamente y redirigió a Productos; las credenciales
+no se compartieron ni fueron inspeccionadas.
+
 ## 15. Seguridad y restricciones
 
 - `.env` contiene configuración local y está excluido por `.gitignore`.
@@ -269,26 +289,35 @@ independientes confirmaron persistencia y eliminación. La limpieza eliminó
 - `ConexionBD` carga la configuración local sin imprimir credenciales.
 - `ProductoDAO` utiliza parámetros enlazados y rutinas almacenadas; no modifica
   directamente la tabla.
+- `UsuarioDAO` llama a `mantenimiento.fn_validar_usuario` con parámetros y no
+  consulta directamente la tabla de usuarios.
+- Por requisito académico, la tabla conserva la contraseña en texto plano y la
+  función compara directamente el valor recibido; no utiliza hashing. Esta
+  limitación no es adecuada para producción: no reutilices contraseñas reales
+  ni expongas credenciales.
 - `prueba_dao.py` genera claves temporales libres y elimina solo el registro
   creado por la propia prueba.
-- No se ha implementado autenticación ni autorización.
+- La autenticación y la protección básica de `/productos` están implementadas;
+  no se han definido roles ni permisos diferenciados.
 - El CRUD de datos está disponible en el DAO, pero todavía no en la interfaz web.
-- La ruta `/productos` no está protegida y es únicamente una vista provisional.
+- La ruta `/productos` está protegida, pero su contenido sigue siendo una vista
+  provisional sin operaciones CRUD.
 - La ejecución local usa `debug=False`.
 - No se debe afirmar que la aplicación está lista para producción.
 
 ## 16. Plan de desarrollo por fases
 
 1. **Plantilla base con Bootstrap** — completada y versionada en Git.
-2. **Conexión PostgreSQL y ProductoDAO** — implementada y probada; pendiente de
-   cierre mediante Git.
-3. **Autenticación de usuarios** — pendiente.
+2. **Conexión PostgreSQL y ProductoDAO** — implementada, probada y versionada.
+3. **Autenticación de usuarios** — implementada y probada con test_client y
+   credenciales negativas; login real correcto confirmado manualmente por el
+   usuario.
 4. **Listado y búsqueda de productos** — pendiente.
 5. **Registro de productos** — pendiente.
 6. **Modificación y eliminación de productos** — pendiente.
 7. **Auditoría de seguridad** — pendiente.
 
-No se declara completada ninguna fase posterior a la Fase 2.
+La Fase 3 está implementada y validada; no se ha iniciado la Fase 4.
 
 ## 17. Documentación y evidencias
 
