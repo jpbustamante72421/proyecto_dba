@@ -18,6 +18,7 @@ y no deben considerarse un archivo textual completo de prompts.
 | 1.6 — Auditoría integral | Extracto literal: «Fase 1 — Prompt 1.6: Auditoría integral y pruebas de aceptación». Resumen provisional. | En una comprobación se esperaba `text/javascript`, pero Flask devolvió el MIME válido `application/javascript`; se corrigió la expectativa de la prueba, no la aplicación. La falta de repositorio impidió verificar rastreo de `.env`. | Las pruebas deben aceptar los tipos MIME permitidos por el requisito y separar limitaciones del entorno de defectos del sistema. |
 | 1.6.1 — Cierre de pruebas pendientes | Extracto literal: «Fase 1 — Prompt 1.6.1: Cierre de pruebas de aceptación pendientes». Resumen provisional. | Hubo errores en scripts de prueba: comillas/transmisión PowerShell, comparación Unicode, orden incorrecto de tuplas `_flashes`, expectativa equivocada de escape HTML y colisión entre el módulo `html` y una variable. Se corrigieron los scripts y la suite final aprobó 9 grupos, 0 fallidos, código 0. La validación visual de doce comprobaciones fue confirmada manualmente por el usuario; no fue ejecutada por Copilot. | Hay que verificar la estructura real de los datos de sesión, comparar el HTML según su escape esperado y evitar nombres que oculten módulos. La prueba debe aislar errores del arnés de los defectos de aplicación. |
 | 1.7 — Cierre documental | Extracto literal: «Fase 1 — Prompt 1.7: Cierre documental de la Fase 1». Resumen provisional. | Se contrastaron versiones instaladas, rutas, estructura y nombres de evidencias. No se abrió `.env`; PostgreSQL no se verificó mediante conexión por estar fuera del alcance. | La documentación debe diferenciar versiones comprobadas localmente, datos declarados para fases futuras, evidencia solo inventariada y funcionalidad realmente implementada. |
+| 2 — Conexión PostgreSQL y ProductoDAO | Extracto literal: «Implementar y probar la capa de acceso a datos de productos correspondiente a la Fase 2 del proyecto Mi Empresa». Resumen del prompt disponible en el historial. | Se confirmaron los nombres reales de las rutinas y las columnas físicas `unidad ` y `existencia ` (con espacio final), incluida la rutina `insertar_producto` sin prefijo `sp_` y la consulta con `refcursor`. Se implementaron `ConexionBD`, `ProductoDAO` y `prueba_dao.py`. Antes de la ejecución final se ajustó el arnés para reportar omisiones como SKIP y mantener el resumen ante un preflight bloqueado. La compilación terminó con código 0; la ejecución real terminó con 12 PASS, 0 FAIL, 0 SKIP y código 0. | Verificar metadatos y definiciones reales antes de integrar evita asumir nombres de columnas o firmas. Los avisos NOTICE deben distinguir confirmaciones de rechazos; las pruebas de escritura deben comprobar alcance, persistencia independiente, rollback y limpieza exclusiva de datos temporales propios. |
 
 ## Incidencias de pruebas y defectos de aplicación
 
@@ -37,6 +38,15 @@ de la aplicación:
 
 Tras corregir los scripts, las pruebas correspondientes terminaron aprobadas.
 No se registró un defecto de código que requiriera corrección en la aplicación.
+
+En la Fase 2, el preflight confirmó que las escrituras observadas por el DAO
+quedan limitadas al producto identificado por la clave suministrada. La prueba
+real terminó con código de salida 0: 12 PASS, 0 FAIL y 0 SKIP. Los NOTICE de
+inserción, modificación, eliminación y rechazo por campo vacío coincidieron
+con las definiciones verificadas. Se confirmó rollback, conexiones cerradas
+(cero abiertas al finalizar), persistencia mediante conexiones independientes
+y eliminación del único registro temporal creado por la prueba. No se modificó
+ningún producto preexistente.
 
 ## Evidencias inventariadas
 

@@ -22,20 +22,24 @@ funciones y procedimientos almacenados para el acceso futuro a la base de datos.
 
 ## 4. Estado actual del desarrollo
 
-La Fase 1 — Plantilla base con Bootstrap — está técnicamente completada. Incluye
-el punto de entrada inicial de Flask, una plantilla compartida, estilos
-personalizados y páginas públicas provisionales.
+La Fase 1 — Plantilla base con Bootstrap — está técnicamente completada y
+versionada en Git. La Fase 2 — Conexión PostgreSQL y `ProductoDAO` — también
+está implementada y sus pruebas reales de aceptación finalizaron correctamente.
 
 - Hay cuatro rutas GET públicas.
 - Hay cinco plantillas hijas: inicio, servicios, contacto, productos y error de
   base de datos.
 - La página de productos es provisional y no consulta ni muestra datos.
 - El botón «Iniciar sesión» todavía no autentica usuarios.
-- Los módulos DAO y `ConexionBD` existen como estructura, pero no tienen
-  funcionalidad de acceso a datos.
-- No hay conexión PostgreSQL ni operaciones CRUD implementadas.
-- El repositorio Git todavía no se ha inicializado; el cierre de la fase mediante
-  Git queda pendiente.
+- `ConexionBD` centraliza conexiones psycopg, transacciones y avisos NOTICE.
+- `ProductoDAO` consulta, busca, inserta, modifica y elimina productos mediante
+  las funciones y procedimientos almacenados existentes.
+- Las pruebas de integración confirmaron las operaciones contra PostgreSQL,
+  rollback, persistencia entre conexiones independientes y cierre de conexiones.
+- La capa de productos todavía no está integrada con rutas o formularios Flask.
+- `UsuarioDAO` no implementa autenticación; el botón «Iniciar sesión» sigue sin
+  autenticar usuarios.
+- No se ha implementado la interfaz CRUD de productos.
 
 ## 5. Tecnologías utilizadas
 
@@ -45,14 +49,14 @@ Versiones comprobadas en el entorno virtual o en los archivos actuales:
 |---|---:|---|
 | Python | 3.10.11 | Intérprete del entorno virtual |
 | Flask | 3.1.3 | Aplicación web |
-| psycopg | 3.3.10 | Dependencia instalada; integración posterior |
+| psycopg | 3.3.10 | Conexión y acceso a datos de productos |
 | python-dotenv | 1.2.4 | Carga de variables locales |
 | Bootstrap | 5.3.8 | CSS y JavaScript desde CDN |
-| PostgreSQL | 18.7 | Entorno señalado para integración posterior; no conectado ni verificado mediante conexión |
+| PostgreSQL | 18.7 | Conexión verificada; pruebas reales de `ProductoDAO` ejecutadas |
 
-`requirements.txt` conserva 12 dependencias con versiones fijadas. La
-configuración de la interfaz y las plantillas usa Jinja2, incluido como
-dependencia de Flask.
+`requirements.txt` conserva 12 dependencias con versiones fijadas. La interfaz
+y las plantillas usan Jinja2, incluido como dependencia de Flask. No se
+instalaron dependencias adicionales para la Fase 2.
 
 ## 6. Arquitectura prevista
 
@@ -61,18 +65,20 @@ Navegador → Flask → DAO → ConexionBD → PostgreSQL
 ```
 
 La aplicación Flask atenderá las solicitudes y delegará el acceso a datos a los
-DAO. `ConexionBD` centralizará la conexión con PostgreSQL. Las operaciones
-futuras utilizarán exclusivamente funciones y procedimientos almacenados, sin
-consultas directas contra tablas.
+DAO. `ConexionBD` centraliza la conexión con PostgreSQL. El DAO de productos
+utiliza las funciones y procedimientos almacenados existentes; no ejecuta DML
+directo contra la tabla `producto`. `ConexionBD` gestiona configuración,
+conexiones y transacciones.
 
-Las capas DAO y `ConexionBD` están preparadas en la estructura, pero todavía no
-están implementadas funcionalmente.
+La conexión y `ProductoDAO` están implementados. `UsuarioDAO`, la autenticación
+y la integración de estas capas con rutas Flask siguen pendientes.
 
 ## 7. Estructura de directorios
 
 ```text
 proyecto_dba/
 ├── server.py
+├── prueba_dao.py                # pruebas reales de aceptación de ProductoDAO
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
@@ -115,18 +121,18 @@ proyecto_dba/
         └── F01_04_productos.pdf
 ```
 
-Los archivos `login.html`, `producto_form.html` y los módulos Python de conexión
-y DAO forman parte de la estructura, pero sus funcionalidades correspondientes
-siguen pendientes.
+`login.html` y `producto_form.html` son plantillas reservadas, sin funcionalidad
+de autenticación o CRUD. `usuario_dao.py` también permanece pendiente.
 
 ## 8. Requisitos previos
 
 - Windows y PowerShell.
 - Python 3.10.11.
 - Acceso a Internet para cargar Bootstrap 5.3.8 desde CDN.
-- Git para el cierre de fase posterior; el repositorio aún no está inicializado.
-- PostgreSQL 18.7 está previsto para la integración posterior. No es necesario
-  para ejecutar las páginas actuales.
+- Git; el repositorio está inicializado y la Fase 1 está versionada. La Fase 2
+  queda pendiente de su propio cierre mediante Git.
+- PostgreSQL 18.7 para ejecutar las pruebas de integración de `ProductoDAO`.
+  No es necesario para ejecutar las páginas públicas de Flask.
 
 ## 9. Instalación del entorno virtual
 
@@ -154,7 +160,7 @@ Con el entorno virtual existente:
 ```
 
 Este comando instala las versiones fijadas en `requirements.txt`. No se
-requieren dependencias adicionales para la Fase 1.
+instalaron dependencias adicionales para la Fase 2.
 
 ## 11. Configuración de variables de entorno
 
@@ -239,29 +245,50 @@ El usuario confirmó además doce comprobaciones visuales manuales aprobadas.
 Estas se registran como validación manual reportada por el usuario, no como una
 prueba visual ejecutada por Copilot.
 
+La Fase 2 se validó ejecutando:
+
+```powershell
+& .\venv\Scripts\python.exe -m py_compile modelo\conexion\conexionbd.py modelo\dao\producto_dao.py prueba_dao.py
+& .\venv\Scripts\python.exe prueba_dao.py
+```
+
+La suite de `prueba_dao.py` terminó con código 0: 12 pruebas aprobadas, 0
+fallidas y 0 omitidas. El preflight verificó las cinco rutinas utilizadas y que
+las operaciones de escritura estuvieran acotadas a la clave recibida. Se
+probaron consulta, inserción, búsqueda, modificación, eliminación, rechazo de
+un campo obligatorio vacío, rollback y cierre de conexiones. Los mensajes
+NOTICE de éxito y rechazo coincidieron con los esperados; las conexiones
+independientes confirmaron persistencia y eliminación. La limpieza eliminó
+únicamente el producto temporal creado por la prueba.
+
 ## 15. Seguridad y restricciones
 
 - `.env` contiene configuración local y está excluido por `.gitignore`.
 - `.env.example` no incluye secretos reales.
 - No se debe compartir ni registrar `SECRET_KEY` o contraseñas.
-- La aplicación no conecta todavía a PostgreSQL y no ejecuta SQL.
-- No se ha implementado autenticación, autorización ni CRUD.
+- `ConexionBD` carga la configuración local sin imprimir credenciales.
+- `ProductoDAO` utiliza parámetros enlazados y rutinas almacenadas; no modifica
+  directamente la tabla.
+- `prueba_dao.py` genera claves temporales libres y elimina solo el registro
+  creado por la propia prueba.
+- No se ha implementado autenticación ni autorización.
+- El CRUD de datos está disponible en el DAO, pero todavía no en la interfaz web.
 - La ruta `/productos` no está protegida y es únicamente una vista provisional.
 - La ejecución local usa `debug=False`.
 - No se debe afirmar que la aplicación está lista para producción.
 
 ## 16. Plan de desarrollo por fases
 
-1. **Plantilla base con Bootstrap** — técnicamente completada; pendiente de
+1. **Plantilla base con Bootstrap** — completada y versionada en Git.
+2. **Conexión PostgreSQL y ProductoDAO** — implementada y probada; pendiente de
    cierre mediante Git.
-2. **Conexión PostgreSQL y ProductoDAO** — pendiente.
 3. **Autenticación de usuarios** — pendiente.
 4. **Listado y búsqueda de productos** — pendiente.
 5. **Registro de productos** — pendiente.
 6. **Modificación y eliminación de productos** — pendiente.
 7. **Auditoría de seguridad** — pendiente.
 
-No se declara completada ninguna fase posterior a la Fase 1.
+No se declara completada ninguna fase posterior a la Fase 2.
 
 ## 17. Documentación y evidencias
 
