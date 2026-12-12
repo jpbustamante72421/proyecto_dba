@@ -1,7 +1,10 @@
 import os
+import re
+from decimal import Decimal, InvalidOperation
 from functools import wraps
 
 import psycopg
+from psycopg.errors import UniqueViolation
 from dotenv import load_dotenv
 from flask import (
     Flask,
@@ -13,8 +16,77 @@ from flask import (
     url_for,
 )
 
-from modelo.dao.producto_dao import ProductoDAO
+from modelo.dao.producto_dao import OperacionRechazada, ProductoDAO
 from modelo.dao.usuario_dao import UsuarioDAO
+
+
+MAX_PRECIO_MONEY = Decimal("92233720368547758.07")
+MAX_EXISTENCIA_INTEGER = 2_147_483_647
+
+
+def validar_producto(formulario):
+    errores = {}
+    producto = {}
+
+    for campo, longitud_maxima in (
+        ("clave", 6),
+        ("descripcion", 80),
+        ("unidad", 10),
+    ):
+        valor = formulario.get(campo, "")
+        valor = valor.strip() if isinstance(valor, str) else ""
+        if not valor:
+            errores[campo] = "Este campo es obligatorio."
+        elif len(valor) > longitud_maxima:
+            errores[campo] = "No puede exceder {} caracteres.".format(
+                longitud_maxima
+            )
+        else:
+            producto[campo] = valor
+
+    precio_texto = formulario.get("precio", "")
+    precio_texto = precio_texto.strip() if isinstance(precio_texto, str) else ""
+    if not precio_texto:
+        errores["precio"] = "El precio es obligatorio."
+    else:
+        try:
+            precio = Decimal(precio_texto)
+        except InvalidOperation:
+            errores["precio"] = "Ingresa un precio numérico válido."
+        else:
+            if not precio.is_finite():
+                errores["precio"] = "El precio debe ser un número finito."
+            elif precio < 0:
+                errores["precio"] = "El precio no puede ser negativo."
+            elif precio.as_tuple().exponent < -2:
+                errores["precio"] = "El precio admite como máximo dos decimales."
+            elif precio > MAX_PRECIO_MONEY:
+                errores["precio"] = "El precio excede el rango admitido."
+            else:
+                producto["precio"] = precio
+
+    existencia_texto = formulario.get("existencia", "")
+    existencia_texto = (
+        existencia_texto.strip() if isinstance(existencia_texto, str) else ""
+    )
+    if not existencia_texto:
+        errores["existencia"] = "La existencia es obligatoria."
+    elif re.fullmatch(r"[+-]?[0-9]+", existencia_texto) is None:
+        errores["existencia"] = "La existencia debe ser un número entero."
+    else:
+        digitos = existencia_texto.lstrip("+-").lstrip("0") or "0"
+        es_negativa = existencia_texto.startswith("-") and digitos != "0"
+        excede_rango = len(digitos) > 10 or (
+            len(digitos) == 10 and digitos > str(MAX_EXISTENCIA_INTEGER)
+        )
+        if es_negativa:
+            errores["existencia"] = "La existencia no puede ser negativa."
+        elif excede_rango:
+            errores["existencia"] = "La existencia excede el rango de PostgreSQL."
+        else:
+            producto["existencia"] = int(digitos) * (-1 if es_negativa else 1)
+
+    return producto, errores
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -98,6 +170,83 @@ def productos():
         error_clave=False,
         sin_coincidencias=bool(clave and not productos_encontrados),
     )
+
+
+@app.route("/productos/nuevo", methods=["GET", "POST"])
+@login_required
+def nuevo_producto():
+    if request.method == "GET":
+        return render_template(
+            "producto_form.html",
+            producto={},
+            errores={},
+            error_general=None,
+        )
+
+    valores_formulario = {
+        campo: request.form.get(campo, "")
+        for campo in ("clave", "descripcion", "unidad", "precio", "existencia")
+    }
+    producto, errores = validar_producto(valores_formulario)
+    if errores:
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores=errores,
+                error_general="Revisa los campos indicados.",
+            ),
+            400,
+        )
+
+    try:
+        mensaje = ProductoDAO().insertar(
+            producto["clave"],
+            producto["descripcion"],
+            producto["unidad"],
+            producto["precio"],
+            producto["existencia"],
+        )
+    except OperacionRechazada as exc:
+        mensaje = " ".join(exc.avisos) or "El procedimiento rechazó el producto."
+        flash(mensaje, "danger")
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores={},
+                error_general=None,
+            ),
+            409,
+        )
+    except UniqueViolation:
+        flash("Ya existe un producto con esa clave.", "danger")
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores={},
+                error_general=None,
+            ),
+            409,
+        )
+    except (psycopg.Error, RuntimeError, ValueError) as exc:
+        app.logger.error(
+            "Product insert failed (type %s).",
+            type(exc).__name__,
+        )
+        return (
+            render_template(
+                "producto_form.html",
+                producto=valores_formulario,
+                errores={},
+                error_general="No se pudo guardar el producto en este momento.",
+            ),
+            503,
+        )
+
+    flash(mensaje, "success")
+    return redirect(url_for("productos"))
 
 
 @app.route("/login", methods=["GET", "POST"])

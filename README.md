@@ -29,11 +29,11 @@ y redirigió a Productos. No se compartieron credenciales en esta conversación.
 
 - Las páginas públicas existentes son Inicio, Servicios y Contacto. `/login`
   ofrece autenticación; `/productos` requiere sesión.
-- Hay seis plantillas hijas: inicio, servicios, contacto, productos, error de
-  base de datos e inicio de sesión.
+- Hay siete plantillas hijas: inicio, servicios, contacto, productos, error de
+  base de datos, inicio de sesión y formulario de producto.
 - La página de productos lista datos reales y permite buscar por clave.
-- Los botones Nuevo producto, Editar y Eliminar permanecen deshabilitados; el
-  CRUD todavía no está integrado con la interfaz.
+- El alta de productos está disponible; Editar y Eliminar permanecen
+  deshabilitados hasta la Fase 6.
 - `ConexionBD` centraliza conexiones psycopg, transacciones y avisos NOTICE.
 - `ProductoDAO` consulta, busca, inserta, modifica y elimina productos mediante
   las funciones y procedimientos almacenados existentes.
@@ -41,9 +41,10 @@ y redirigió a Productos. No se compartieron credenciales en esta conversación.
   rollback, persistencia entre conexiones independientes y cierre de conexiones.
 - `ProductoDAO.consultar()` y `ProductoDAO.buscar()` están conectados a la ruta
   protegida `/productos`.
+- El formulario de alta invoca `ProductoDAO.insertar()` con datos validados.
 - `UsuarioDAO` y las rutas de login/logout validan credenciales mediante
   `mantenimiento.fn_validar_usuario`.
-- No se ha implementado la interfaz CRUD de productos.
+- La edición y eliminación desde la interfaz aún no están implementadas.
 
 ## 5. Tecnologías utilizadas
 
@@ -74,11 +75,11 @@ utiliza las funciones y procedimientos almacenados existentes; no ejecuta DML
 directo contra la tabla `producto`. `ConexionBD` gestiona configuración,
 conexiones y transacciones.
 
-La conexión, `ProductoDAO`, `UsuarioDAO` y la autenticación están implementados.
+La conexión, `ProductoDAO`, `UsuarioDAO`, autenticación, listado, búsqueda y alta
+de productos están implementados.
 El DAO de usuarios invoca la función almacenada existente, no consulta la tabla
-de usuarios directamente. La validación satisfactoria con una cuenta real fue
-confirmada manualmente por el usuario. La interfaz CRUD de productos sigue
-pendiente.
+de usuarios directamente. La validación satisfactoria con una cuenta real fue confirmada manualmente por
+el usuario. La edición y eliminación de productos siguen pendientes.
 
 ## 7. Estructura de directorios
 
@@ -105,7 +106,7 @@ proyecto_dba/
 │   ├── index.html
 │   ├── login.html
 │   ├── productos.html
-│   ├── producto_form.html      # plantilla reservada
+│   ├── producto_form.html      # alta; preparada para reutilizarse en edición
 │   ├── servicios.html
 │   ├── contactos.html
 │   └── errorbd.html
@@ -128,7 +129,8 @@ proyecto_dba/
         └── F01_04_productos.pdf
 ```
 
-`producto_form.html` es una plantilla reservada sin funcionalidad CRUD.
+`producto_form.html` se utiliza para el alta y permite configurar el título y el
+endpoint del formulario para su reutilización en una fase posterior.
 `login.html` presenta la autenticación implementada, cuya prueba manual correcta
 fue confirmada por el usuario.
 
@@ -139,8 +141,8 @@ fue confirmada por el usuario.
 - Acceso a Internet para cargar Bootstrap 5.3.8 desde CDN.
 - Git; las Fases 1 y 2 están versionadas.
 - PostgreSQL 18.7 para ejecutar las pruebas de integración de `ProductoDAO`.
-  También se requiere para autenticar usuarios. No es necesario para abrir las
-  páginas públicas de Inicio, Servicios y Contacto.
+  También se requiere para autenticar usuarios y registrar productos. No es
+  necesario para abrir las páginas públicas de Inicio, Servicios y Contacto.
 
 ## 9. Instalación del entorno virtual
 
@@ -236,6 +238,7 @@ al importar `server.py`.
 | GET | `/servicios` | `servicios` | Información de módulos previstos |
 | GET | `/contacto` | `contactos` | Información de contacto pendiente |
 | GET | `/productos` | `productos` | Listado y búsqueda por clave; requiere sesión |
+| GET, POST | `/productos/nuevo` | `nuevo_producto` | Alta de producto; requiere sesión |
 | GET, POST | `/login` | `login` | Formulario y validación de credenciales |
 | GET | `/logout` | `logout` | Cierre de sesión |
 
@@ -290,6 +293,15 @@ La Fase 4 se probó con 15 comprobaciones automatizadas: 15 PASS, 0 FAIL,
 y escape HTML. No se realizaron escrituras en PostgreSQL. `py_compile` terminó
 con código 0.
 
+La Fase 5 se probó con 14 casos automatizados: 14 PASS, 0 FAIL, 0 SKIP y código
+de salida 0; `py_compile` también terminó con código 0. Se validaron límites de
+campos, precios `Decimal`, rango de `money` e integer, rechazo de duplicados,
+errores genéricos, cancelación y regresión de listado/autenticación. Una alta
+real con precio y existencia en cero fue confirmada mediante `ProductoDAO` y
+apareció en el listado. La repetición de su clave no modificó el registro.
+Eliminé ese único registro temporal en `finally` mediante `ProductoDAO.eliminar`;
+no se modificaron productos preexistentes.
+
 ## 15. Seguridad y restricciones
 
 - `.env` contiene configuración local y está excluido por `.gitignore`.
@@ -308,9 +320,10 @@ con código 0.
   creado por la propia prueba.
 - La autenticación y la protección básica de `/productos` están implementadas;
   no se han definido roles ni permisos diferenciados.
-- El CRUD de datos está disponible en el DAO, pero todavía no en la interfaz web.
-- La ruta `/productos` está protegida, pero su contenido sigue siendo una vista
-  provisional sin operaciones CRUD.
+- El alta usa `ProductoDAO.insertar()` y validación de servidor. Editar y
+  Eliminar siguen deshabilitados y no tienen endpoints de interfaz.
+- La ruta `/productos` está protegida y muestra consulta/búsqueda; el alta está
+  disponible en `/productos/nuevo`. La edición y eliminación siguen pendientes.
 - La ejecución local usa `debug=False`.
 - No se debe afirmar que la aplicación está lista para producción.
 
@@ -323,11 +336,12 @@ con código 0.
    usuario.
 4. **Listado y búsqueda de productos** — implementados y probados; las lecturas
   pasan por `ProductoDAO`. Los formularios CRUD siguen deshabilitados.
-5. **Registro de productos** — pendiente.
+5. **Registro de productos** — implementado y probado; el alta usa validación de
+   servidor y `ProductoDAO`.
 6. **Modificación y eliminación de productos** — pendiente.
 7. **Auditoría de seguridad** — pendiente.
 
-La Fase 4 está implementada y validada. No se ha iniciado la Fase 5.
+La Fase 5 está implementada y validada. No se ha iniciado la Fase 6.
 
 ## 17. Documentación y evidencias
 
