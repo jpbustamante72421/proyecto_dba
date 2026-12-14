@@ -4,11 +4,11 @@ Jonathan Rafá Villalobos Ramírez
 
 ## 1. Nombre del proyecto
 
-Mi Empresa.
+NovaStock.
 
 ## 2. Descripción
 
-Mi Empresa es una aplicación web académica para un proyecto de autenticación de
+NovaStock es una aplicación web académica para un proyecto de autenticación de
 usuarios y administración de productos. La aplicación está construida con
 Flask, Jinja2 y Bootstrap. La autenticación consulta PostgreSQL mediante una
 función almacenada; el alta, listado, búsqueda, modificación y eliminación de
